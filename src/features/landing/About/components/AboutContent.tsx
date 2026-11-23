@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
+import DOMPurify from "dompurify";
 import PixelButton from "../../../../components/common/PixelButton.tsx";
 import { PixelDownload } from "@/components/common/PixelIcon.tsx";
 
@@ -29,9 +30,9 @@ export default function AboutContent({ bioLong, cvFileUrl }: AboutContentProps) 
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.5 }}
                         dangerouslySetInnerHTML={{
-                            __html: bioLong,
+                            __html: DOMPurify.sanitize(bioLong),
                         }}
-                        className="space-y-4 text-slate-400 font-body text-lg leading-relaxed"
+                        className="space-y-4 text-muted-foreground font-body text-lg leading-relaxed"
                     />
                 ) : (
                     <motion.div
@@ -42,10 +43,10 @@ export default function AboutContent({ bioLong, cvFileUrl }: AboutContentProps) 
                         transition={{ duration: 0.3 }}
                         className="space-y-3"
                     >
-                        <div className="h-4 bg-slate-700 rounded animate-pulse w-full"></div>
-                        <div className="h-4 bg-slate-700 rounded animate-pulse w-5/6"></div>
-                        <div className="h-4 bg-slate-700 rounded animate-pulse w-full"></div>
-                        <div className="h-4 bg-slate-700 rounded animate-pulse w-4/6"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-5/6"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-4/6"></div>
                     </motion.div>
                 )}
             </AnimatePresence>

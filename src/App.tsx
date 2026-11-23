@@ -22,6 +22,7 @@ const TagList = lazy(() => import("./features/tags/admin/TagList.tsx"));
 const CategoryList = lazy(() => import("./features/categories/admin/CategoryList.tsx"));
 const ProfileForm = lazy(() => import("./features/profile/admin/ProfileForm.tsx"));
 const ChangePasswordForm = lazy(() => import("@/features/auth/Public/ChangePasswordForm.tsx"));
+const CacheManagementPage = lazy(() => import("@/features/cache/admin/CacheManagementPage.tsx"));
 
 if (import.meta.env.PROD) {
     console.log = () => {};
@@ -58,6 +59,7 @@ function App() {
                             <Route path="categories" element={<CategoryList />} />
                             <Route path="profile" element={<ProfileForm />} />
                             <Route path="change-password" element={<ChangePasswordForm />} />
+                            <Route path="cache" element={<CacheManagementPage />} />
                         </Route>
                     </Route>
 

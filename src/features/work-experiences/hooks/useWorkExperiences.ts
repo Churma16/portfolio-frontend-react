@@ -2,10 +2,29 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { WorkExperience } from "@/types";
 import { workExperienceService } from "../api/workExperienceService.ts";
 
+const normalizeAchievements = (achievements?: unknown): string[] => {
+    if (!achievements) return [];
+    if (Array.isArray(achievements)) return achievements;
+    if (typeof achievements === "string") {
+        try {
+            const parsed = JSON.parse(achievements);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+};
+
 export const useWorkExperiences = () => {
     return useQuery({
         queryKey: ["work-experiences"],
         queryFn: () => workExperienceService.fetchWorkExperiences(),
+        select: (data): WorkExperience[] =>
+            data.map((experience) => ({
+                ...experience,
+                achievements: normalizeAchievements(experience.achievements),
+            })),
         staleTime: 1000 * 60 * 5,
     });
 };

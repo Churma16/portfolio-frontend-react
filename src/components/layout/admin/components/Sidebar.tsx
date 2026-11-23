@@ -6,6 +6,7 @@ import {
     HiListBullet,
     HiMiniUser,
     HiOutlineCube,
+    HiOutlineCircleStack,
     HiTag,
     HiXMark
 } from "react-icons/hi2";
@@ -95,6 +96,16 @@ const MENU_ITEMS = [
         textColor: "text-yellow-400",
         hoverBg: "hover:bg-yellow-500/15",
         hoverIcon: "group-hover:text-yellow-400"
+    },
+    {
+        to: "/admin/cache",
+        label: "Flush Cache",
+        icon: HiOutlineCircleStack,
+        bgColor: "bg-emerald-500/10",
+        borderColor: "border-emerald-500/30",
+        textColor: "text-emerald-400",
+        hoverBg: "hover:bg-emerald-500/15",
+        hoverIcon: "group-hover:text-emerald-400"
     }
 ];
 
