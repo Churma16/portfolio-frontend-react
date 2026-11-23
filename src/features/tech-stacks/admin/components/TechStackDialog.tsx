@@ -64,13 +64,20 @@ export default function TechStackDialog({
                             onChange={(e) => handleInputChange("tech_stack_category_id", e.target.value)}
                             className="w-full rounded-md border border-admin-border/30 bg-black/20 text-foreground h-10 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         >
-                            <option value="" className="bg-admin-card text-foreground">Select a Category</option>
+                            <option value="" className="bg-admin-card text-foreground">
+                                {categories.length === 0 ? "No categories available" : "Select a Category"}
+                            </option>
                             {categories.map((cat) => (
                                 <option key={cat.id} value={cat.id} className="bg-admin-card text-foreground">
                                     {cat.name}
                                 </option>
                             ))}
                         </select>
+                        {categories.length === 0 && (
+                            <p className="text-[11px] text-muted-foreground italic">
+                                No categories found. Please create a tech stack category first.
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">

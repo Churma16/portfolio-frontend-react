@@ -8,7 +8,7 @@ import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function TechStackCategoryList() {
-    const {data: categories = [], isLoading, refetch} = useTechStackCategories();
+    const {data: categories = [], isLoading, isError, error, refetch} = useTechStackCategories();
     const {mutate: deleteCategory} = useDeleteTechStackCategory();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [categoryToEdit, setCategoryToEdit] = useState<TechStackCategory | null>(null);
@@ -101,8 +101,12 @@ export default function TechStackCategoryList() {
                 data={categories}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load tech stack categories."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="tech stack categories"
-                containerClassName="rounded-lg border border-white/10 overflow-hidden bg-black/20"
+                containerClassName="rounded-lg border border-border/50 overflow-hidden bg-card/80"
             />
 
             {/* Dialog */}

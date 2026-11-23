@@ -4,7 +4,7 @@ import {useProfile} from "@/features/profile/hooks/useProfile.ts";
 import {useStoragePath} from "@/hooks/useStoragePath.ts";
 
 export default function AboutSection() {
-    const {data: profile} = useProfile();
+    const {data: profile, isLoading} = useProfile();
     const storagePath = useStoragePath();
 
     return (
@@ -16,6 +16,7 @@ export default function AboutSection() {
                     <AboutContent 
                         bioLong={profile?.bio_long} 
                         cvFileUrl={profile?.cv_files ? `${storagePath}${profile.cv_files}` : undefined} 
+                        isLoading={isLoading}
                     />
                     <AboutCodeWindow profile={profile}/>
                 </div>

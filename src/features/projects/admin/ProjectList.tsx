@@ -9,7 +9,7 @@ import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function ProjectList() {
-    const {data: projects = [], isLoading, refetch} = useProjects();
+    const {data: projects = [], isLoading, isError, error, refetch} = useProjects();
     const reorderMutation = useReorderProject();
     const deleteMutation = useDeleteProject();
 
@@ -202,6 +202,10 @@ export default function ProjectList() {
                 data={projects}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load projects."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="projects"
             />
 

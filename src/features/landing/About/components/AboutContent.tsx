@@ -6,9 +6,10 @@ import { PixelDownload } from "@/components/common/PixelIcon.tsx";
 interface AboutContentProps {
     bioLong?: string;
     cvFileUrl?: string;
+    isLoading?: boolean;
 }
 
-export default function AboutContent({ bioLong, cvFileUrl }: AboutContentProps) {
+export default function AboutContent({ bioLong, cvFileUrl, isLoading }: AboutContentProps) {
     return (
         <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -22,7 +23,21 @@ export default function AboutContent({ bioLong, cvFileUrl }: AboutContentProps) 
             </h2>
 
             <AnimatePresence mode="wait">
-                {bioLong ? (
+                {isLoading ? (
+                    <motion.div
+                        key="bio-skeleton"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-3"
+                    >
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-5/6"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
+                        <div className="h-4 bg-muted/40 rounded animate-pulse w-4/6"></div>
+                    </motion.div>
+                ) : bioLong && bioLong.trim() ? (
                     <motion.div
                         key="bio-loaded"
                         initial={{ opacity: 0, y: 10 }}
@@ -36,17 +51,16 @@ export default function AboutContent({ bioLong, cvFileUrl }: AboutContentProps) 
                     />
                 ) : (
                     <motion.div
-                        key="bio-skeleton"
+                        key="bio-fallback"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3"
+                        transition={{ duration: 0.5 }}
+                        className="space-y-4 text-muted-foreground font-body text-lg leading-relaxed"
                     >
-                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
-                        <div className="h-4 bg-muted/40 rounded animate-pulse w-5/6"></div>
-                        <div className="h-4 bg-muted/40 rounded animate-pulse w-full"></div>
-                        <div className="h-4 bg-muted/40 rounded animate-pulse w-4/6"></div>
+                        <p>
+                            I am a software engineer focused on architecting resilient backend systems, designing clean APIs, and delivering high-performance full-stack web applications.
+                        </p>
                     </motion.div>
                 )}
             </AnimatePresence>

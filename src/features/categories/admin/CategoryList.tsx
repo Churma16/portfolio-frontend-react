@@ -8,7 +8,7 @@ import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function CategoryList() {
-    const {data: categories = [], isLoading, refetch} = useCategories();
+    const {data: categories = [], isLoading, isError, error, refetch} = useCategories();
     const {mutate: deleteCategory} = useDeleteCategory();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [categoryToEdit, setCategoryToEdit] = useState<Category | null>(null);
@@ -98,8 +98,12 @@ export default function CategoryList() {
                 data={categories}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load categories."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="categories"
-                containerClassName="rounded-lg border border-white/10 overflow-hidden bg-black/20"
+                containerClassName="rounded-lg border border-border/50 overflow-hidden bg-card/80"
             />
 
             {/* Dialog */}

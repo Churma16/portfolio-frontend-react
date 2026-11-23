@@ -2,6 +2,7 @@ import {AnimatePresence} from "framer-motion";
 import {useWorkExperiences} from "../hooks/useWorkExperiences.ts";
 import WorkExperiencesBody from "@/features/work-experiences/public/components/WorkExperiencesBody.tsx";
 import WorkExperiencesSkeleton from "@/features/work-experiences/public/components/WorkExperiencesSkeleton.tsx";
+import EmptyState from "@/components/common/EmptyState.tsx";
 
 export default function WorkExperiencesLaracast() {
     const {data: workExperiences = [], isLoading} = useWorkExperiences();
@@ -25,6 +26,16 @@ export default function WorkExperiencesLaracast() {
             <AnimatePresence mode="wait">
                 {isLoading ? (
                     <WorkExperiencesSkeleton/>
+                ) : workExperiences.length === 0 ? (
+                    <div className="container mx-auto px-4 max-w-2xl relative z-10">
+                        <EmptyState
+                            audience="public"
+                            resourceName="work experiences"
+                            title="Career Timeline in Progress"
+                            description="Professional history and milestone details will be published here shortly."
+                            isCard={true}
+                        />
+                    </div>
                 ) : (
                     <WorkExperiencesBody workExperiences={workExperiences}/>
                 )}

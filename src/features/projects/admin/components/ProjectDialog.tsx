@@ -157,34 +157,40 @@ export default function ProjectDialog({
 
                     {/* --- CATEGORY SELECTOR (Single Selection) --- */}
                     <div className="space-y-3">
-                         <Label className="text-lara-accent-purple font-bold uppercase tracking-wider text-xs">
+                         <Label className="text-primary font-bold uppercase tracking-wider text-xs">
                             Select Category
                         </Label>
-                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-black/20 border border-white/5 max-h-36 overflow-y-auto">
-                            {availableCategories.map((category) => {
-                                const isSelected =
-                                    selectedCategoryId === category.id;
-                                return (
-                                    <button
-                                        type="button"
-                                        key={category.id}
-                                        onClick={() =>
-                                            setSelectedCategoryId(category.id)
-                                        }
-                                        className={`cursor-pointer px-3 py-1.5 rounded-lg border transition-all duration-200 select-none text-left
-                                            ${
-                                            isSelected
-                                                ? "bg-purple-500/20 border-purple-500 text-foreground shadow-[0_0_10px_rgba(168,85,247,0.3)]"
-                                                : "bg-white/5 border-transparent text-slate-400 hover:bg-white/10 hover:border-white/20"
-                                        }
-                                        `}
-                                    >
-                                        <span className="text-xs font-medium">
-                                            {category.name}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-background/50 border border-border/40 max-h-36 overflow-y-auto">
+                            {availableCategories.length === 0 ? (
+                                <p className="text-xs text-muted-foreground italic py-1">
+                                    No categories available. Create categories in the admin menu first.
+                                </p>
+                            ) : (
+                                availableCategories.map((category) => {
+                                    const isSelected =
+                                        selectedCategoryId === category.id;
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={category.id}
+                                            onClick={() =>
+                                                setSelectedCategoryId(category.id)
+                                            }
+                                            className={`cursor-pointer px-3 py-1.5 rounded-lg border transition-all duration-200 select-none text-left
+                                                ${
+                                                isSelected
+                                                    ? "bg-primary/20 border-primary text-foreground shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                                                    : "bg-muted/30 border-transparent text-muted-foreground hover:bg-muted/60 hover:border-border/50"
+                                            }
+                                            `}
+                                        >
+                                            <span className="text-xs font-medium">
+                                                {category.name}
+                                            </span>
+                                        </button>
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
 
@@ -193,69 +199,81 @@ export default function ProjectDialog({
                         <Label className="text-primary font-bold uppercase tracking-wider text-xs">
                             Select Tech Stacks
                         </Label>
-                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-black/20 border border-white/5 max-h-48 overflow-y-auto">
-                            {availableStacks.map((stack) => {
-                                const isSelected = selectedStackIds.includes(
-                                    stack.id
-                                );
-                                return (
-                                    <button
-                                        type="button"
-                                        key={stack.id}
-                                        onClick={() => toggleStack(stack.id)}
-                                        className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-200 select-none text-left
-                                            ${
-                                            isSelected
-                                                ? "bg-primary/20 border-primary text-foreground shadow-[0_0_10px_rgba(59,130,246,0.3)]"
-                                                : "bg-white/5 border-transparent text-slate-400 hover:bg-white/10 hover:border-white/20"
-                                        }
-                                        `}
-                                    >
-                                        <TechIcon
-                                            name={stack.name}
-                                            icon={stack.icon}
-                                            className={`w-3.5 h-3.5 ${
+                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-background/50 border border-border/40 max-h-48 overflow-y-auto">
+                            {availableStacks.length === 0 ? (
+                                <p className="text-xs text-muted-foreground italic py-1">
+                                    No tech stacks available. Create tech stacks in the admin menu first.
+                                </p>
+                            ) : (
+                                availableStacks.map((stack) => {
+                                    const isSelected = selectedStackIds.includes(
+                                        stack.id
+                                    );
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={stack.id}
+                                            onClick={() => toggleStack(stack.id)}
+                                            className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-200 select-none text-left
+                                                ${
                                                 isSelected
-                                                    ? "text-primary"
-                                                    : "text-slate-500"
-                                            }`}
-                                        />
-                                        <span className="text-xs font-medium">
-                                            {stack.name}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                                                    ? "bg-primary/20 border-primary text-foreground shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                                                    : "bg-muted/30 border-transparent text-muted-foreground hover:bg-muted/60 hover:border-border/50"
+                                            }
+                                            `}
+                                        >
+                                            <TechIcon
+                                                name={stack.name}
+                                                icon={stack.icon}
+                                                className={`w-3.5 h-3.5 ${
+                                                    isSelected
+                                                        ? "text-primary"
+                                                        : "text-muted-foreground"
+                                                }`}
+                                            />
+                                            <span className="text-xs font-medium">
+                                                {stack.name}
+                                            </span>
+                                        </button>
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
 
                     {/* --- TOGGLE AREA: TAGS --- */}
                     <div className="space-y-3">
-                        <Label className="text-lara-accent-green font-bold uppercase tracking-wider text-xs">
+                        <Label className="text-primary font-bold uppercase tracking-wider text-xs">
                             Select Tags
                         </Label>
-                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-black/20 border border-white/5 max-h-36 overflow-y-auto">
-                            {availableTags.map((tag) => {
-                                const isSelected = selectedTagIds.includes(
-                                    tag.id
-                                );
-                                return (
-                                    <button
-                                        type="button"
-                                        key={tag.id}
-                                        onClick={() => toggleTag(tag.id)}
-                                        className={`cursor-pointer px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-all duration-200 select-none
-                                            ${
-                                            isSelected
-                                                ? "bg-green-500/20 border-green-500 text-green-400"
-                                                : "bg-white/5 border-transparent text-slate-500 hover:bg-white/10"
-                                        }
-                                        `}
-                                    >
-                                        #{tag.name}
-                                    </button>
-                                );
-                            })}
+                        <div className="flex flex-wrap gap-2 p-3 sm:p-4 rounded-xl bg-background/50 border border-border/40 max-h-36 overflow-y-auto">
+                            {availableTags.length === 0 ? (
+                                <p className="text-xs text-muted-foreground italic py-1">
+                                    No tags available. Create tags in the admin menu first.
+                                </p>
+                            ) : (
+                                availableTags.map((tag) => {
+                                    const isSelected = selectedTagIds.includes(
+                                        tag.id
+                                    );
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={tag.id}
+                                            onClick={() => toggleTag(tag.id)}
+                                            className={`cursor-pointer px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-all duration-200 select-none
+                                                ${
+                                                isSelected
+                                                    ? "bg-primary/20 border-primary text-primary-foreground font-semibold"
+                                                    : "bg-muted/30 border-transparent text-muted-foreground hover:bg-muted/60"
+                                            }
+                                            `}
+                                        >
+                                            #{tag.name}
+                                        </button>
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
 

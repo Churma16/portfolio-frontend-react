@@ -12,7 +12,7 @@ import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function WorkExperiencesList() {
-    const { data: experiences = [], isLoading, refetch } =
+    const { data: experiences = [], isLoading, isError, error, refetch } =
         useWorkExperiences();
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -195,6 +195,10 @@ export default function WorkExperiencesList() {
                 data={experiences}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load work experiences."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="work experiences"
             />
             <WorkExperiencesDialog

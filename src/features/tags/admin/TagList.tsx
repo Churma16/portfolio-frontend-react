@@ -11,7 +11,7 @@ import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function TagList() {
-    const { data: tags = [], isLoading, refetch } = useTags();
+    const { data: tags = [], isLoading, isError, error, refetch } = useTags();
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [tagToEdit, setTagToEdit] = useState<Tag | null>(null);
@@ -100,6 +100,10 @@ export default function TagList() {
                 data={tags}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load tags."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="tags"
             />
             <TagDialog

@@ -39,7 +39,7 @@ export default function HeroCodeCard() {
             <CardContent className="space-y-2">
                 {fields.map((field, idx) => (
                     <div key={field.id} className="flex gap-3 items-center">
-                        <span className="text-accent/40 font-mono text-xs w-6 text-right">
+                        <span className="text-muted-foreground font-mono text-xs w-6 text-right">
                             {idx + 1}
                         </span>
                         {/* Input for code */}
@@ -53,12 +53,19 @@ export default function HeroCodeCard() {
                             size="icon"
                             variant="ghost"
                             onClick={() => remove(idx)}
-                            className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            aria-label="Remove code line"
                         >
                             <HiTrash className="w-4 h-4" />
                         </Button>
                     </div>
                 ))}
+                {fields.length === 0 && (
+                    <div className="flex flex-col items-center justify-center text-center py-8 px-4 text-muted-foreground border border-dashed border-border/50 rounded-xl bg-card/40 space-y-2">
+                        <p className="text-sm">No hero code animation lines added yet.</p>
+                        <p className="text-xs text-muted-foreground/80">Click "Add Line" above to configure the code animation on the homepage.</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
     );

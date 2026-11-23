@@ -11,7 +11,7 @@ import {useTechStackCategories} from "@/features/tech-stacks/hooks/useTechStackC
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function TechStackList() {
-    const {data: techStacks = [], isLoading, refetch} = useTechStacks();
+    const {data: techStacks = [], isLoading, isError, error, refetch} = useTechStacks();
     const {data: categories = []} = useTechStackCategories();
     const reorderMutation = useReorderTechStack();
 
@@ -151,6 +151,10 @@ export default function TechStackList() {
                 data={techStacks}
                 columns={columns}
                 isLoading={isLoading}
+                isError={isError}
+                errorMessage={error?.message || "Failed to load tech stacks."}
+                onRetry={() => refetch()}
+                onCreate={handleCreate}
                 dataName="tech stacks"
             />
 

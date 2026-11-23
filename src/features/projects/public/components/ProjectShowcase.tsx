@@ -3,6 +3,7 @@ import {Project} from "@/types";
 import ProjectCard from "./ProjectCard.tsx";
 import ProjectModal from "@/features/projects/public/components/ProjectModal.tsx";
 import {useStoragePath} from "@/hooks/useStoragePath.ts";
+import EmptyState from "@/components/common/EmptyState.tsx";
 
 interface ProjectShowcaseProps {
     projects: Project[];
@@ -12,7 +13,7 @@ export default function ProjectShowcase({projects}: ProjectShowcaseProps) {
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const selectedProject: Project | undefined = projects.find((p) => p.id === selectedId);
     
-    const StoragePath = useStoragePath();
+    const storagePath = useStoragePath();
 
     useEffect(() => {
         if (selectedId) {
@@ -24,6 +25,20 @@ export default function ProjectShowcase({projects}: ProjectShowcaseProps) {
             document.body.style.overflow = "auto";
         };
     }, [selectedId]);
+
+    if (projects.length === 0) {
+        return (
+            <div className="container mx-auto lg:px-4 max-w-3xl">
+                <EmptyState
+                    audience="public"
+                    resourceName="projects"
+                    title="No Featured Projects Yet"
+                    description="Check back soon! New case studies, technical builds, and interactive demos are being prepared."
+                    isCard={true}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="container mx-auto lg:px-4">
@@ -44,7 +59,7 @@ export default function ProjectShowcase({projects}: ProjectShowcaseProps) {
                 selectedId={selectedId}
                 selectedProject={selectedProject}
                 setSelectedId={setSelectedId}
-                storagePath={StoragePath}
+                storagePath={storagePath}
             />
         </div>
     );
