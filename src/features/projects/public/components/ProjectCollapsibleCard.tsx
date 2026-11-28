@@ -89,13 +89,13 @@ export default function ProjectCollapsibleCard({
                         {/* Top Row: Thumbnail + Category & Title + Chevron */}
                         <div className="flex items-center gap-3.5">
                             {/* Mini Square Thumbnail */}
-                            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-secondary/40 border border-border/40 flex-shrink-0 flex items-center justify-center">
+                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-secondary/40 border border-border/40 shrink-0 flex items-center justify-center">
                                 {!imgError && project.thumbnail ? (
                                     <img
                                         src={`${storagePath}${project.thumbnail}`}
                                         alt={project.title}
                                         onError={() => setImgError(true)}
-                                        className="w-full h-full object-cover"
+                                        className="w-full h-full object-cover object-top"
                                     />
                                 ) : (
                                     <svg
@@ -125,7 +125,7 @@ export default function ProjectCollapsibleCard({
                                         {project.category.name}
                                     </span>
                                 )}
-                                <h3 className="font-heading text-sm sm:text-base font-bold text-foreground line-clamp-1">
+                                <h3 className="font-heading text-sm sm:text-base font-bold text-foreground line-clamp-2">
                                     {project.title}
                                 </h3>
                             </div>
@@ -218,7 +218,7 @@ export default function ProjectCollapsibleCard({
                                     src={`${storagePath}${project.thumbnail}`}
                                     alt={project.title}
                                     onError={() => setImgError(true)}
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-cover object-top"
                                 />
                             ) : (
                                 <div className="flex flex-col items-center justify-center w-full h-full text-primary/50 gap-2">
