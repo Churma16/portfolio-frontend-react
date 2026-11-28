@@ -30,23 +30,26 @@ export const BackendToggle = () => {
 
             {backends.map((backend) => {
                 const isActive = activeBackend === backend.id;
+                const isLightBackground = backend.id === "go" || backend.id === "express";
+                const activeTextColor = isLightBackground ? "text-slate-950" : "text-white";
 
                 return (
                     <button
                         type="button"
                         key={backend.id}
                         onClick={() => switchBackend(backend.id)}
-                        className={`relative w-9 h-8 flex items-center justify-center rounded-full transition-colors duration-300 z-10 group ${
-                            isActive ? "text-white" : "text-muted-foreground hover:text-foreground"
+                        className={`relative w-9 h-8 flex items-center justify-center rounded-full transition-colors duration-300 z-10 group before:absolute before:-inset-1.5 ${
+                            isActive ? activeTextColor : "text-muted-foreground hover:text-foreground"
                         }`}
                         aria-label={`Switch to ${backend.id}`}
+                        aria-pressed={isActive}
                     >
                         <TechIcon
                             name={backend.id}
                             icon={backend.icon}
                             className={`w-4 h-4 transition-all duration-300 relative z-10 ${
                                 isActive
-                                    ? "text-white grayscale-0 opacity-100 drop-shadow-md"
+                                    ? `${activeTextColor} grayscale-0 opacity-100 drop-shadow-md`
                                     : "grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110"
                             }`}
                         />

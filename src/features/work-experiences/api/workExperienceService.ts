@@ -23,4 +23,10 @@ export const workExperienceService = {
     async deleteWorkExperience(id: number) {
         return await requestBothBackends("delete", `/work-experiences/${id}`);
     },
+
+    async reorderWorkExperience(id: number, direction: "up" | "down") {
+        return await requestBothBackends("post", `/work-experiences/${id}/reorder`, {
+            direction,
+        });
+    },
 };

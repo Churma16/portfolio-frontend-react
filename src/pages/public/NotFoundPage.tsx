@@ -373,9 +373,16 @@ export default function NotFoundPage() {
 
     return (
         <div className="relative w-screen h-screen overflow-hidden bg-slate-950">
+            {/* Accessible screen reader semantic DOM overlay */}
+            <main className="sr-only">
+                <h1>404 - Page Not Found</h1>
+                <p>The page you're looking for has gone missing.</p>
+            </main>
+
             {/* Canvas for Matter.js animation */}
             <canvas
                 ref={canvasRef}
+                aria-hidden="true"
                 className="absolute top-0 left-0 w-full h-full"
             />
 

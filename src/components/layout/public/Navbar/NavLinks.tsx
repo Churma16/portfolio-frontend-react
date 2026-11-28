@@ -63,7 +63,8 @@ export default function NavLinks({
                     <Link
                         key={link.href}
                         to={link.href}
-                        className={`hover:text-white transition-colors py-6 ${
+                        aria-current={isActive(link.href) ? "page" : undefined}
+                        className={`hover:text-foreground transition-colors py-6 ${
                             isActive(link.href) ? "active text-primary" : ""
                         }`}
                     >
@@ -84,7 +85,7 @@ export default function NavLinks({
                 <SheetContent side="right" className="w-72 bg-background border-border flex flex-col h-full">
 
                     {/* Judul Menu (Opsional, agar tidak kosong di atas) */}
-                    <div className="mt-6 mb-2 px-2 text-lg font-bold text-white tracking-tight">
+                    <div className="mt-6 mb-2 px-2 text-lg font-bold text-foreground tracking-tight">
                         Menu
                     </div>
 
@@ -95,10 +96,11 @@ export default function NavLinks({
                                 key={link.href}
                                 to={link.href}
                                 onClick={handleLinkClick}
+                                aria-current={isActive(link.href) ? "page" : undefined}
                                 className={`px-4 py-3 text-base font-medium rounded-lg transition-all ${
                                     isActive(link.href)
                                         ? "bg-primary/20 text-primary border border-primary/50"
-                                        : "text-accent/80 hover:text-white hover:bg-primary/10"
+                                        : "text-accent/80 hover:text-foreground hover:bg-primary/10"
                                 }`}
                             >
                                 <span className="flex items-center gap-2">

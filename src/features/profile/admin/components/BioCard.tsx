@@ -1,4 +1,5 @@
 import { useFormContext, Controller } from "react-hook-form";
+import DOMPurify from "dompurify";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle,} from "@/components/ui/card.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
 import {Label} from "@/components/ui/label.tsx";
@@ -57,7 +58,7 @@ export default function BioCard({
                                 className="bg-admin-field/50 p-4 rounded-lg min-h-[120px] border border-admin-border text-sm leading-relaxed prose prose-invert max-w-none">
                                 {bioShort ? (
                                     <div
-                                        dangerouslySetInnerHTML={{__html: bioShort}}
+                                        dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(bioShort)}}
                                         className="text-foreground"
                                     />
                                 ) : (
@@ -73,7 +74,7 @@ export default function BioCard({
                                 className="bg-admin-field/50 p-4 rounded-lg min-h-[120px] max-h-[300px] border border-admin-border text-sm leading-relaxed overflow-y-auto prose prose-invert max-w-none">
                                 {bioLong ? (
                                     <div
-                                        dangerouslySetInnerHTML={{__html: bioLong}}
+                                        dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(bioLong)}}
                                         className="text-foreground"
                                     />
                                 ) : (
