@@ -4,69 +4,48 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Target tag to deploy (e.g. v1.2.0)"
+        required: false
+        default: ""
+
+concurrency:
+  group: production-frontend
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  deploy:
+    name: Dispatch Frontend Deployment
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Inject Environment Variables
+      - name: Dispatch to Central GitOps Deployment Repo
+        env:
+          DISPATCH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.DEPLOY_DISPATCH_TOKEN }}
+          DEPLOY_REPO: ${{ vars.DEPLOYMENT_REPO || 'Churma16/churma-codes-deployment' }}
         run: |
-          echo 'VITE_PROD=true' >> .env
-          echo 'VITE_API_URL="https://api-laravel.churma.codes/api/"' >> .env
-          echo 'VITE_FILE_URL="https://api-laravel.churma.codes/storage/"' >> .env
-          echo 'VITE_LARAVEL_URL="https://api-laravel.churma.codes/api/"' >> .env
-          echo 'VITE_LARAVEL_FILE_URL="https://api-laravel.churma.codes/storage/"' >> .env
-          echo 'VITE_GO_URL="https://api-go.churma.codes/api/"' >> .env
-          echo 'VITE_GO_FILE_URL="https://api-go.churma.codes/storage/"' >> .env
-          echo 'VITE_EXPRESS_URL="https://api-express.churma.codes/api/"' >> .env
-          echo 'VITE_EXPRESS_FILE_URL="https://api-express.churma.codes/storage/"' >> .env
-          echo 'VITE_SPRING_URL="https://api-java.churma.codes/api"' >> .env
-          echo 'VITE_SPRING_FILE_URL="https://api-java.churma.codes/storage/"' >> .env
-          echo 'VITE_STORAGE_CDN_URL="https://cdn.churma.codes/"' >> .env
+          set -euo pipefail
+          DEPLOY_TAG="${{ github.ref_name }}"
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.target_tag }}" ]; then
+            DEPLOY_TAG="${{ inputs.target_tag }}"
+          fi
 
-      - name: Build Application
-        run: npm run build
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "[error] Missing PAT_TOKEN secret. Please configure PAT_TOKEN in repository secrets." >&2
+            exit 1
+          fi
 
-      - name: Deploy to VPS
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "dist/"
-          target: "/home/ubuntu/apps/churma-codes/frontend/dist"
-          strip_components: 1
+          echo "[info] Dispatching deploy-service event to $DEPLOY_REPO (service: frontend, tag: $DEPLOY_TAG)..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            "https://api.github.com/repos/$DEPLOY_REPO/dispatches" \
+            -d "{\"event_type\": \"deploy-service\", \"client_payload\": {\"service\": \"frontend\", \"tag\": \"$DEPLOY_TAG\"}}")
 
-      - name: Reload Edge Nginx and Verify Deployment
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            set -euo pipefail
-            TARGET_DIR="/home/ubuntu/apps/churma-codes"
-            if [ ! -d "$TARGET_DIR" ]; then
-              TARGET_DIR="/root/churma-codes"
-            fi
-
-            if [ -d "$TARGET_DIR" ]; then
-              cd "$TARGET_DIR"
-              docker compose exec -T edge-nginx nginx -s reload || true
-              if [ -f "./scripts/smoke-test.sh" ]; then
-                ./scripts/smoke-test.sh frontend || true
-              fi
-            else
-              echo "[warn] Target directory $TARGET_DIR not found."
-            fi
+          if [ "$HTTP_CODE" -eq 204 ]; then
+            echo "[success] Deployment event accepted by $DEPLOY_REPO (HTTP 204)."
+          else
+            echo "[error] Deployment dispatch failed with HTTP $HTTP_CODE." >&2
+            exit 1
+          fi
