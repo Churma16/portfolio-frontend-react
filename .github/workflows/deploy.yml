@@ -17,33 +17,26 @@ concurrency:
 
 jobs:
   deploy:
-    name: Activate Frontend Deployment
+    name: Dispatch Frontend Deployment
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve Deployment Tag
-        id: resolve
-        run: |
-          DEPLOY_TAG="${{ github.ref_name }}"
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.target_tag }}" ]; then
-            DEPLOY_TAG="${{ inputs.target_tag }}"
-          fi
-          echo "tag=$DEPLOY_TAG" >> "$GITHUB_OUTPUT"
-          echo "[info] Target deployment tag: $DEPLOY_TAG"
-
       - name: Dispatch to Central GitOps Deployment Repo
-        id: dispatch
         env:
           DISPATCH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.DEPLOY_DISPATCH_TOKEN }}
           DEPLOY_REPO: ${{ vars.DEPLOYMENT_REPO || 'Churma16/churma-codes-deployment' }}
         run: |
-          DEPLOY_TAG="${{ steps.resolve.outputs.tag }}"
-          if [ -z "$DISPATCH_TOKEN" ]; then
-            echo "[warn] No DISPATCH_TOKEN secret available. Proceeding to direct SSH fallback."
-            echo "dispatched=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          set -euo pipefail
+          DEPLOY_TAG="${{ github.ref_name }}"
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.target_tag }}" ]; then
+            DEPLOY_TAG="${{ inputs.target_tag }}"
           fi
 
-          echo "[info] Dispatching deploy-service event to $DEPLOY_REPO for tag: $DEPLOY_TAG..."
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "[error] Missing PAT_TOKEN secret. Please configure PAT_TOKEN in repository secrets." >&2
+            exit 1
+          fi
+
+          echo "[info] Dispatching deploy-service event to $DEPLOY_REPO (service: frontend, tag: $DEPLOY_TAG)..."
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
@@ -51,31 +44,8 @@ jobs:
             -d "{\"event_type\": \"deploy-service\", \"client_payload\": {\"service\": \"frontend\", \"tag\": \"$DEPLOY_TAG\"}}")
 
           if [ "$HTTP_CODE" -eq 204 ]; then
-            echo "[success] Successfully dispatched deploy-service event to $DEPLOY_REPO (HTTP 204)."
-            echo "dispatched=true" >> "$GITHUB_OUTPUT"
+            echo "[success] Deployment event accepted by $DEPLOY_REPO (HTTP 204)."
           else
-            echo "[warn] Dispatch returned HTTP $HTTP_CODE. Falling back to direct VPS activation..."
-            echo "dispatched=false" >> "$GITHUB_OUTPUT"
+            echo "[error] Deployment dispatch failed with HTTP $HTTP_CODE." >&2
+            exit 1
           fi
-
-      - name: Direct VPS Activation (Fallback)
-        if: steps.dispatch.outputs.dispatched != 'true'
-        uses: appleboy/ssh-action@v1.0.3
-        env:
-          TARGET_TAG: ${{ steps.resolve.outputs.tag }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          envs: TARGET_TAG
-          script: |
-            set -euo pipefail
-            TARGET_DIR="/home/ubuntu/apps/churma-codes"
-            if [ ! -d "$TARGET_DIR" ]; then
-              TARGET_DIR="/root/churma-codes"
-            fi
-
-            echo "[info] Running direct deployment in $TARGET_DIR for tag: $TARGET_TAG..."
-            cd "$TARGET_DIR"
-            ./scripts/deploy.sh frontend "$TARGET_TAG"
-            ./scripts/smoke-test.sh frontend
