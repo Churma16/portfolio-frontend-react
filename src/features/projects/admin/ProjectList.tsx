@@ -1,12 +1,14 @@
 import {useState} from "react";
 import {Button} from "@/components/ui/button.tsx";
-import {HiArrowDown, HiArrowUp, HiPencil, HiPlus, HiTrash,} from "react-icons/hi2";
+import {HiArrowDown, HiArrowUp, HiPlus} from "react-icons/hi2";
 import {Project} from "@/types";
 import ProjectDialog from "./components/ProjectDialog.tsx";
 import {useDeleteProject, useProjects, useReorderProject} from "../hooks/useProjects.ts";
 import {useStoragePath} from "@/hooks/useStoragePath.ts";
 import AdminHeader from "@/components/common/AdminHeader.tsx";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
+import EditButton from "@/components/common/EditButton.tsx";
+import DeleteButton from "@/components/common/DeleteButton.tsx";
 
 export default function ProjectList() {
     const {data: projects = [], isLoading, isError, error, refetch} = useProjects();
@@ -162,24 +164,8 @@ export default function ProjectList() {
             cellClassName: "text-right",
             cell: (project) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => handleEdit(project)}
-                        aria-label="Edit project"
-                        className="h-8 w-8 relative before:absolute before:-inset-1.5 text-muted-foreground hover:text-foreground hover:bg-white/10"
-                    >
-                        <HiPencil className="w-4 h-4"/>
-                    </Button>
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => handleDelete(project)}
-                        aria-label="Delete project"
-                        className="h-8 w-8 relative before:absolute before:-inset-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10"
-                    >
-                        <HiTrash className="w-4 h-4"/>
-                    </Button>
+                    <EditButton item={project} onEdit={handleEdit} ariaLabel="Edit project"/>
+                    <DeleteButton item={project} onDelete={handleDelete} ariaLabel="Delete project"/>
                 </div>
             ),
         },

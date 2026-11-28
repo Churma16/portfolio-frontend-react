@@ -69,6 +69,7 @@ export default function PixelButton({
                 href={href}
                 target={target}
                 rel={rel}
+                onClick={onClick}
                 aria-label={ariaLabel}
                 className={combinedClassName}
             >

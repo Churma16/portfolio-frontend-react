@@ -34,10 +34,10 @@ export function useContactForm() {
         }
     };
 
-    const validate = (): boolean => {
+    const validate = (): { isValid: boolean; validationErrors: Record<string, string> } => {
         // Honeypot bot detection: silently ignore submission if gotcha is filled
         if (formData.gotcha) {
-            return false;
+            return { isValid: false, validationErrors: {} };
         }
 
         const validationErrors: Record<string, string> = {};
@@ -54,7 +54,10 @@ export function useContactForm() {
         }
 
         setErrors(validationErrors);
-        return Object.keys(validationErrors).length === 0;
+        return {
+            isValid: Object.keys(validationErrors).length === 0,
+            validationErrors,
+        };
     };
 
     const handleSubmit = async (event: FormEvent) => {
@@ -66,12 +69,12 @@ export function useContactForm() {
             return;
         }
 
-        const isValid = validate();
+        const { isValid, validationErrors } = validate();
         if (!isValid) {
             // Auto-focus the first invalid field for keyboard & screen reader accessibility
-            const firstErrorField = !formData.name.trim()
+            const firstErrorField = validationErrors.name
                 ? "contact-name"
-                : !formData.email.trim() || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.email)
+                : validationErrors.email
                 ? "contact-email"
                 : "contact-message";
             const element = document.getElementById(firstErrorField);
@@ -96,10 +99,13 @@ export function useContactForm() {
                     }, 3000);
                 },
                 onError: (error: unknown) => {
+                    const axiosError = error as { response?: { data?: { message?: string } } };
+                    const backendMessage = axiosError?.response?.data?.message;
                     const errorMessage =
-                        error instanceof Error
+                        backendMessage ||
+                        (error instanceof Error
                             ? error.message
-                            : "Failed to send message. Please try again later.";
+                            : "Failed to send message. Please try again later.");
                     setSubmissionError(errorMessage);
                 },
             }
