@@ -113,7 +113,7 @@ export default function ProjectList() {
             headerClassName: "text-slate-300",
             cell: (project) => (
                 <div className="flex flex-wrap gap-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-lara-accent-blue-light border border-blue-500/20">
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20">
                         {project.category?.name}
                     </span>
                 </div>
@@ -127,13 +127,13 @@ export default function ProjectList() {
                     {project.tech_stack?.slice(0, 3).map((stack) => (
                         <span
                             key={stack.id}
-                            className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-lara-accent-blue-light border border-blue-500/20"
+                            className="px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
                         >
                             {stack.name}
                         </span>
                     ))}
                     {project.tech_stack && project.tech_stack.length > 3 && (
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-xs text-slate-500">
                             +{project.tech_stack.length - 3}
                         </span>
                     )}
@@ -148,7 +148,7 @@ export default function ProjectList() {
                     {project.tags?.map((tag) => (
                         <span
                             key={tag.id}
-                            className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/5 text-slate-300 border border-white/10"
+                            className="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-white/5 text-slate-300 border border-white/10"
                         >
                             {tag.name}
                         </span>
@@ -166,7 +166,8 @@ export default function ProjectList() {
                         size="icon"
                         variant="ghost"
                         onClick={() => handleEdit(project)}
-                        className="h-8 w-8 text-lara-text-muted hover:text-foreground hover:bg-white/10"
+                        aria-label="Edit project"
+                        className="h-8 w-8 relative before:absolute before:-inset-1.5 text-muted-foreground hover:text-foreground hover:bg-white/10"
                     >
                         <HiPencil className="w-4 h-4"/>
                     </Button>
@@ -174,7 +175,8 @@ export default function ProjectList() {
                         size="icon"
                         variant="ghost"
                         onClick={() => handleDelete(project)}
-                        className="h-8 w-8 text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                        aria-label="Delete project"
+                        className="h-8 w-8 relative before:absolute before:-inset-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10"
                     >
                         <HiTrash className="w-4 h-4"/>
                     </Button>

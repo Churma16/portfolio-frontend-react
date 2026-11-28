@@ -3,7 +3,7 @@ import LiveStats from "./components/LiveStats.tsx";
 
 export default function ArchitectureSection() {
     return (
-        <section className="relative py-24 overflow-hidden" id="architecture">
+        <section className="relative py-24 overflow-hidden scroll-mt-20" id="architecture">
             {/* --- REVISI BACKGROUND: SPOTLIGHT EFFECT --- */}
 
             {/* Layer 1: Grid Pattern dengan Masking Radial */}

@@ -7,10 +7,13 @@ interface PixelButtonProps {
     variant?: "primary" | "dark"; // Biru atau Gelap
     type?: "button" | "submit" | "reset";
     href?: string;
+    target?: string;
+    rel?: string;
     to?: string;
     className?: string;
     onClick?: () => void;
     disabled?: boolean;
+    ariaLabel?: string;
 }
 
 export default function PixelButton({
@@ -18,10 +21,13 @@ export default function PixelButton({
     variant = "primary",
     type = "button",
     href,
+    target,
+    rel,
     to,
     className,
     onClick,
     disabled,
+    ariaLabel,
 }: PixelButtonProps) {
     // 1. Tentukan Warna
     const baseStyles =
@@ -33,7 +39,7 @@ export default function PixelButton({
             "bg-primary text-primary-foreground shadow-[4px_4px_0_0_hsl(var(--primary-shadow))] hover:bg-primary-hover",
 
         // Style Gelap (Discover)
-        dark: "bg-[#1e293b] text-white shadow-[4px_4px_0_0_#0f172a] hover:bg-[#334155]",
+        dark: "bg-secondary text-secondary-foreground shadow-[4px_4px_0_0_hsl(var(--secondary)/0.5)] hover:bg-secondary/80",
     };
 
     // 2. Trik "Pixelated Corners" (Opsional: Kalau mau sudutnya benar-benar bergerigi)
@@ -51,7 +57,7 @@ export default function PixelButton({
     // Render sebagai Link (Router), A (External), atau Button biasa
     if (to) {
         return (
-            <Link to={to} className={combinedClassName}>
+            <Link to={to} aria-label={ariaLabel} className={combinedClassName}>
                 {children}
             </Link>
         );
@@ -59,7 +65,13 @@ export default function PixelButton({
 
     if (href) {
         return (
-            <a href={href} className={combinedClassName}>
+            <a
+                href={href}
+                target={target}
+                rel={rel}
+                aria-label={ariaLabel}
+                className={combinedClassName}
+            >
                 {children}
             </a>
         );
@@ -70,6 +82,7 @@ export default function PixelButton({
             type={type}
             onClick={onClick}
             disabled={disabled}
+            aria-label={ariaLabel}
             className={combinedClassName}
         >
             {children}

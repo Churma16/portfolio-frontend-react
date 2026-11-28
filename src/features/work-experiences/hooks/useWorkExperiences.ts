@@ -68,3 +68,15 @@ export const useDeleteWorkExperience = () => {
         },
     });
 };
+
+export const useReorderWorkExperience = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, direction }: { id: number; direction: "up" | "down" }) =>
+            workExperienceService.reorderWorkExperience(id, direction),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["work-experiences"] });
+        },
+    });
+};

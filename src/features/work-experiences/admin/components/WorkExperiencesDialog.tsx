@@ -108,7 +108,7 @@ export default function WorkExperiencesDialog({
                                     onChange={(e) => handleInputChange("is_current", e.target.checked)}
                                     className="w-4 h-4 rounded border-admin-border/30 bg-black/20 text-primary"
                                 />
-                                <span className="text-sm text-lara-text-tertiary">Currently Working Here</span>
+                                <span className="text-sm text-muted-foreground">Currently Working Here</span>
                             </label>
                         </div>
                     </div>

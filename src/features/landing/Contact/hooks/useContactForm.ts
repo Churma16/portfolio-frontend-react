@@ -19,6 +19,7 @@ export function useContactForm() {
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [submissionError, setSubmissionError] = useState<string | null>(null);
 
     const handleChange = (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -27,6 +28,9 @@ export function useContactForm() {
         setFormData((prev) => ({ ...prev, [name]: value }));
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: "" }));
+        }
+        if (submissionError) {
+            setSubmissionError(null);
         }
     };
 
@@ -62,9 +66,20 @@ export function useContactForm() {
             return;
         }
 
-        if (!validate()) {
+        const isValid = validate();
+        if (!isValid) {
+            // Auto-focus the first invalid field for keyboard & screen reader accessibility
+            const firstErrorField = !formData.name.trim()
+                ? "contact-name"
+                : !formData.email.trim() || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.email)
+                ? "contact-email"
+                : "contact-message";
+            const element = document.getElementById(firstErrorField);
+            element?.focus();
             return;
         }
+
+        setSubmissionError(null);
 
         createMessageMutation.mutate(
             {
@@ -75,9 +90,17 @@ export function useContactForm() {
             {
                 onSuccess: () => {
                     setFormData({ name: "", email: "", content: "", gotcha: "" });
+                    setSubmissionError(null);
                     setTimeout(() => {
                         createMessageMutation.reset();
                     }, 3000);
+                },
+                onError: (error: unknown) => {
+                    const errorMessage =
+                        error instanceof Error
+                            ? error.message
+                            : "Failed to send message. Please try again later.";
+                    setSubmissionError(errorMessage);
                 },
             }
         );
@@ -90,5 +113,6 @@ export function useContactForm() {
         handleSubmit,
         isPending: createMessageMutation.isPending,
         isSuccess: createMessageMutation.isSuccess,
+        submissionError,
     };
 }

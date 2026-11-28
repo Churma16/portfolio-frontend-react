@@ -89,7 +89,7 @@ export default function TechStackDialog({
                             placeholder="e.g. SiLaravel"
                             className="bg-black/20 border-admin-border/30"
                         />
-                        <p className="text-[10px] text-lara-text-muted-dark">
+                        <p className="text-xs text-muted-foreground">
                             Use names from{" "}
                             <a
                                 href="https://simpleicons.org/"
@@ -113,7 +113,7 @@ export default function TechStackDialog({
                     {/* Preview Icon */}
                     {formData.icon && (
                         <div className="flex items-center gap-2 p-3 bg-white/5 rounded-lg">
-                            <span className="text-xs text-lara-text-muted-dark">
+                            <span className="text-xs text-muted-foreground">
                                 Preview:
                             </span>
                             <TechIcon

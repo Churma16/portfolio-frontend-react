@@ -26,7 +26,7 @@ export default function TechMarquee({techStacks, variant = "default"}: TechMarqu
                 className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none"/>
 
             {/* Marquee List 1 */}
-            <div className={`inline-flex gap-16 items-center pr-16 ${isDecorative ? "animate-infinite-scroll-slow" : "animate-infinite-scroll"}`}>
+            <div className={`inline-flex gap-16 items-center pr-16 motion-reduce:animate-none hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] ${isDecorative ? "animate-infinite-scroll-slow" : "animate-infinite-scroll"}`}>
                 {techStacks.map((tech, index) => (
                     <div
                         key={`list1-${index}`}
@@ -51,7 +51,7 @@ export default function TechMarquee({techStacks, variant = "default"}: TechMarqu
 
             {/* Marquee List 2 - Duplicate for seamless loop */}
             <div
-                className={`inline-flex gap-16 items-center pr-16 ${isDecorative ? "animate-infinite-scroll-slow" : "animate-infinite-scroll"}`}
+                className={`inline-flex gap-16 items-center pr-16 motion-reduce:animate-none hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] ${isDecorative ? "animate-infinite-scroll-slow" : "animate-infinite-scroll"}`}
                 aria-hidden="true"
             >
                 {techStacks.map((tech, index) => (

@@ -3,8 +3,7 @@ import {Button} from "@/components/ui/button.tsx";
 import {HiPlus} from "react-icons/hi2";
 import {Tag} from "@/types";
 import TagDialog from "./components/TagDialog.tsx";
-import {useTags} from "@/features/tags/hooks/useTags.ts";
-import apiClient from "@/api/axios.ts";
+import {useTags, useDeleteTag} from "@/features/tags/hooks/useTags.ts";
 import EditButton from "@/components/common/EditButton.tsx";
 import DeleteButton from "@/components/common/DeleteButton.tsx";
 import AdminHeader from "@/components/common/AdminHeader.tsx";
@@ -12,6 +11,7 @@ import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
 
 export default function TagList() {
     const { data: tags = [], isLoading, isError, error, refetch } = useTags();
+    const deleteTagMutation = useDeleteTag();
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [tagToEdit, setTagToEdit] = useState<Tag | null>(null);
@@ -27,10 +27,9 @@ export default function TagList() {
     };
 
     const handleDelete = async (tag: Tag) => {
-        if (!confirm("Are you sure?")) return;
+        if (!confirm("Are you sure you want to delete this tag?")) return;
         try {
-            await apiClient.delete(`/tags/${tag.id}`);
-            refetch();
+            await deleteTagMutation.mutateAsync(tag.id);
         } catch (error: unknown) {
             console.error("Delete error:", error);
         }
@@ -39,7 +38,7 @@ export default function TagList() {
     // Helper warna (bisa dipindah ke utils)
     const getColorClass = (color: string): string => {
         const map: Record<string, string> = {
-            blue: "bg-blue-500/20 text-lara-accent-blue-light border-blue-500/30",
+            blue: "bg-blue-500/20 text-blue-400 border-blue-500/30",
             green: "bg-green-500/20 text-green-400 border-green-500/30",
             red: "bg-red-500/20 text-red-400 border-red-500/30",
             purple: "bg-purple-500/20 text-purple-400 border-purple-500/30",
@@ -51,10 +50,10 @@ export default function TagList() {
     const columns: ColumnDef<Tag>[] = [
         {
             header: "Name",
-            headerClassName: "text-lara-text-tertiary",
+            headerClassName: "text-muted-foreground",
             cell: (tag) => (
                 <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${getColorClass(
+                    className={`px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider border ${getColorClass(
                         tag.color ?? "blue"
                     )}`}
                 >
@@ -64,13 +63,13 @@ export default function TagList() {
         },
         {
             header: "Category",
-            headerClassName: "text-lara-text-tertiary",
+            headerClassName: "text-muted-foreground",
             cellClassName: "font-medium text-foreground",
             cell: (tag) => tag.name,
         },
         {
             header: "Actions",
-            headerClassName: "text-right text-lara-text-tertiary",
+            headerClassName: "text-right text-muted-foreground",
             cellClassName: "text-right",
             cell: (tag) => (
                 <div className="flex items-center justify-end gap-2">

@@ -67,16 +67,28 @@ export default function AboutContent({ bioLong, cvFileUrl, isLoading }: AboutCon
 
             {/* Tombol Download CV */}
             <div className="pt-4">
-                <a
-                    href={cvFileUrl || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <PixelButton variant="primary">
+                {cvFileUrl ? (
+                    <PixelButton
+                        variant="primary"
+                        href={cvFileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        ariaLabel="Download Resume"
+                    >
                         <PixelDownload className="w-5 h-5" />
                         Download Resume
                     </PixelButton>
-                </a>
+                ) : (
+                    <PixelButton
+                        variant="primary"
+                        disabled
+                        ariaLabel="Resume not available"
+                        className="opacity-60 cursor-not-allowed"
+                    >
+                        <PixelDownload className="w-5 h-5" />
+                        Download Resume
+                    </PixelButton>
+                )}
             </div>
         </motion.div>
     );

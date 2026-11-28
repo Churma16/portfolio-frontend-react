@@ -1,4 +1,4 @@
-import {motion} from "framer-motion";
+import {motion, useReducedMotion} from "framer-motion";
 import {HiShieldCheck} from "react-icons/hi2";
 import {SiCloudflare, SiDigitalocean, SiGo, SiLaravel, SiMysql, SiPostgresql, SiReact, SiUbuntu, SiExpress, SiDocker, SiSpringboot} from "react-icons/si";
 
@@ -115,13 +115,14 @@ const ShuffleStack = ({activeId, children}: { activeId: string; children: React.
 
 // ... (DataFlow & VerticalDataFlow SAMA SEPERTI SEBELUMNYA - Copy Paste saja) ...
 const DataFlow = ({label, width = "w-24"}: { label: string; width?: string }) => {
+    const shouldReduceMotion = useReducedMotion();
     const words = label.split(" ");
     return (
         <div className={`hidden md:flex flex-col items-center justify-center ${width} relative mx-2`}>
             <div className="absolute -top-8 flex flex-col items-center justify-center gap-1.5">
                 {words.map((word, i) => (
                     <span key={i}
-                          className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest leading-none">
+                          className="text-xs font-semibold text-muted-foreground uppercase tracking-widest leading-none">
                         {word}
                     </span>
                 ))}
@@ -131,8 +132,8 @@ const DataFlow = ({label, width = "w-24"}: { label: string; width?: string }) =>
                     className="absolute top-1/2 -translate-y-1/2 left-0 w-0 h-0 border-y-[5px] border-y-transparent border-r-[8px] border-r-border"/>
                 <div className="relative w-full h-full overflow-hidden">
                     <motion.div
-                        animate={{x: ["-100%", "400%"]}}
-                        transition={{duration: 1.5, repeat: Infinity, ease: "linear"}}
+                        animate={shouldReduceMotion ? {x: "0%"} : {x: ["-100%", "400%"]}}
+                        transition={shouldReduceMotion ? {duration: 0} : {duration: 1.5, repeat: Infinity, ease: "linear"}}
                         className="absolute top-0 left-0 w-1/4 h-full bg-gradient-to-r from-transparent via-primary to-transparent"
                     />
                 </div>
@@ -144,10 +145,11 @@ const DataFlow = ({label, width = "w-24"}: { label: string; width?: string }) =>
 };
 
 const VerticalDataFlow = ({label, height = "h-12"}: { label: string; height?: string }) => {
+    const shouldReduceMotion = useReducedMotion();
     return (
         <div className={`md:hidden ${height} w-full flex items-center justify-center relative my-2`}>
             <span
-                className="absolute left-[calc(50%+10px)] text-[9px] font-bold text-muted-foreground uppercase tracking-widest origin-left max-w-[100px] break-words">
+                className="absolute left-[calc(50%+10px)] text-xs font-semibold text-muted-foreground uppercase tracking-widest origin-left max-w-[100px] break-words">
                 {label}
             </span>
             <div className="relative h-full w-[2px] bg-border flex flex-col items-center">
@@ -155,8 +157,8 @@ const VerticalDataFlow = ({label, height = "h-12"}: { label: string; height?: st
                     className="absolute left-1/2 -translate-x-1/2 top-0 w-0 h-0 border-x-[5px] border-x-transparent border-b-[8px] border-b-border"/>
                 <div className="relative h-full w-full overflow-hidden">
                     <motion.div
-                        animate={{y: ["-100%", "400%"]}}
-                        transition={{duration: 1.5, repeat: Infinity, ease: "linear"}}
+                        animate={shouldReduceMotion ? {y: "0%"} : {y: ["-100%", "400%"]}}
+                        transition={shouldReduceMotion ? {duration: 0} : {duration: 1.5, repeat: Infinity, ease: "linear"}}
                         className="absolute top-0 left-0 h-1/4 w-full bg-gradient-to-b from-transparent via-primary to-transparent"
                     />
                 </div>
@@ -244,11 +246,11 @@ export default function ArchitectureDiagram() {
 
     return (
         <div
-            className="flex flex-col lg:flex-row items-center justify-center gap-4 mt-12 w-full max-w-7xl mx-auto px-4 overflow-x-auto py-10">
+            className="flex flex-col xl:flex-row items-center justify-center gap-4 mt-12 w-full max-w-7xl mx-auto px-4 overflow-x-auto py-10">
             {/* 1. ZONA CLIENT */}
             <div className="flex flex-col items-center gap-2 shrink-0">
                 <span
-                    className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Client Side</span>
+                    className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Client Side</span>
                 <StackBox title="Frontend" icon={<SiReact className="w-6 h-6"/>}
                           items={["React SPA & TypeScript", "Dynamic API Routing", "Tanstack Query"]} themeColor="text-blue-500"/>
             </div>
@@ -258,7 +260,7 @@ export default function ArchitectureDiagram() {
 
             {/* 2. ZONA EDGE */}
             <div className="relative flex flex-col items-center gap-2 shrink-0 z-20">
-                <span className="text-[10px] text-[#F38020] uppercase tracking-widest font-bold">Edge Network</span>
+                <span className="text-xs text-[#F38020] uppercase tracking-widest font-bold">Edge Network</span>
                 <motion.div whileHover={{scale: 1.05}}
                             className="w-48 bg-card border border-[#F38020]/30 p-4 rounded-2xl flex flex-col items-center text-center shadow-[0_0_30px_rgba(243,128,32,0.1)] relative">
                     <div className="absolute inset-0 bg-[#F38020]/5 rounded-2xl blur-xl -z-10"/>
@@ -266,10 +268,10 @@ export default function ArchitectureDiagram() {
                     <h4 className="font-bold text-foreground text-sm mb-2">Cloudflare CDN</h4>
                     <div className="flex flex-wrap justify-center gap-2">
                         <span
-                            className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-[10px] rounded-md font-mono flex items-center gap-1"><HiShieldCheck/> DDoS Guard</span>
-                        <span className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-[10px] rounded-md font-mono">SSL / TLS</span>
+                            className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-xs rounded-md font-mono flex items-center gap-1"><HiShieldCheck/> DDoS Guard</span>
+                        <span className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-xs rounded-md font-mono">SSL / TLS</span>
                         <span
-                            className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-[10px] rounded-md font-mono">Cache</span>
+                            className="px-2 py-1 bg-[#F38020]/10 text-[#F38020] text-xs rounded-md font-mono">Cache</span>
                     </div>
                 </motion.div>
             </div>
@@ -299,7 +301,7 @@ export default function ArchitectureDiagram() {
 
                 <div className="flex flex-col lg:flex-row gap-4">
 
-                    {/* 👇 STACK API ENGINE */}
+                    {/* [stack-api] STACK API ENGINE */}
                     <ShuffleStack activeId={activeBackend}>
                         {apiCards.map(card => (
                             <StackBox
@@ -312,7 +314,7 @@ export default function ArchitectureDiagram() {
                     <DataFlow label="" width="w-20"/>
                     <VerticalDataFlow label="Query & Hydrate" height="h-7"/>
 
-                    {/* 👇 STACK DATABASE */}
+                    {/* [stack-database] STACK DATABASE */}
                     <ShuffleStack activeId={activeBackend}>
                         {dbCards.map(card => (
                             <StackBox

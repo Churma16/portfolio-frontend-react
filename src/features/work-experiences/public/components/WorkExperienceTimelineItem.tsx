@@ -29,7 +29,8 @@ export default function WorkExperienceTimelineItem({
         <div
             role="button"
             tabIndex={0}
-            className="relative pl-12 md:pl-20 group cursor-pointer focus:outline-none"
+            aria-expanded={isClicked}
+            className="relative pl-12 md:pl-20 group cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             onClick={onToggleClick}

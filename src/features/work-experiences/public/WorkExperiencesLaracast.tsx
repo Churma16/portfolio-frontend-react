@@ -9,7 +9,7 @@ export default function WorkExperiencesLaracast() {
 
     return (
         <section
-            className="py-24 min-h-screen text-muted-foreground relative overflow-hidden"
+            className="py-24 min-h-screen text-muted-foreground relative overflow-hidden scroll-mt-20"
             id="experiences"
         >
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">

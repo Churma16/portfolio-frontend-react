@@ -4,8 +4,7 @@ import {HiArrowDown, HiArrowUp, HiPencil, HiPlus, HiTrash} from "react-icons/hi2
 import {TechStack} from "@/types";
 import TechStackDialog from "./components/TechStackDialog.tsx";
 import TechIcon from "../../../components/common/TechIcon.tsx";
-import {requestBothBackends} from "@/api/axios.ts";
-import {useReorderTechStack, useTechStacks} from "@/features/tech-stacks/hooks/useTechStacks.ts";
+import {useDeleteTechStack, useReorderTechStack, useTechStacks} from "@/features/tech-stacks/hooks/useTechStacks.ts";
 import AdminHeader from "@/components/common/AdminHeader.tsx";
 import {useTechStackCategories} from "@/features/tech-stacks/hooks/useTechStackCategories.ts";
 import DataTable, {ColumnDef} from "@/components/common/DataTable.tsx";
@@ -14,6 +13,7 @@ export default function TechStackList() {
     const {data: techStacks = [], isLoading, isError, error, refetch} = useTechStacks();
     const {data: categories = []} = useTechStackCategories();
     const reorderMutation = useReorderTechStack();
+    const deleteMutation = useDeleteTechStack();
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [techStackToEdit, setTechStackToEdit] = useState<TechStack | null>(
@@ -31,10 +31,9 @@ export default function TechStackList() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm("Are you sure?")) return;
+        if (!confirm("Are you sure you want to delete this tech stack?")) return;
         try {
-            await requestBothBackends("delete", `/tech-stacks/${id}`);
-            refetch();
+            await deleteMutation.mutateAsync(id);
         } catch (error) {
             console.error("Delete error:", error);
         }
@@ -82,30 +81,30 @@ export default function TechStackList() {
         },
         {
             header: "Icon",
-            headerClassName: "text-lara-text-tertiary",
+            headerClassName: "text-muted-foreground",
             cell: (item) => (
                 <TechIcon
                     name={item.name}
                     icon={item.icon}
-                    className="w-6 h-6 text-lara-text-tertiary mx-auto"
+                    className="w-6 h-6 text-muted-foreground mx-auto"
                 />
             ),
         },
         {
             header: "Name",
-            headerClassName: "text-lara-text-tertiary",
+            headerClassName: "text-muted-foreground",
             cellClassName: "font-medium text-foreground",
             cell: (item) => item.name,
         },
         {
             header: "Category",
-            headerClassName: "text-lara-text-tertiary",
+            headerClassName: "text-muted-foreground",
             cellClassName: "text-foreground",
             cell: (item) => categories.find(c => c.id === item.tech_stack_category_id)?.name || "-",
         },
         {
             header: "Actions",
-            headerClassName: "text-right text-lara-text-tertiary",
+            headerClassName: "text-right text-muted-foreground",
             cellClassName: "text-right",
             cell: (item) => (
                 <div className="flex items-center justify-end gap-2">
