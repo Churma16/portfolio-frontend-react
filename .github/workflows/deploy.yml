@@ -5,40 +5,16 @@ on:
     tags:
       - 'v*'
 
+concurrency:
+  group: production-frontend
+  cancel-in-progress: false
+
 jobs:
-  build-and-deploy:
+  deploy:
+    name: Activate Frontend Deployment on VPS
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Inject Environment Variables
-        run: |
-          echo 'VITE_PROD=true' >> .env
-          echo 'VITE_API_URL="https://api-laravel.churma.codes/api/"' >> .env
-          echo 'VITE_FILE_URL="https://api-laravel.churma.codes/storage/"' >> .env
-          echo 'VITE_LARAVEL_URL="https://api-laravel.churma.codes/api/"' >> .env
-          echo 'VITE_LARAVEL_FILE_URL="https://api-laravel.churma.codes/storage/"' >> .env
-          echo 'VITE_GO_URL="https://api-go.churma.codes/api/"' >> .env
-          echo 'VITE_GO_FILE_URL="https://api-go.churma.codes/storage/"' >> .env
-          echo 'VITE_EXPRESS_URL="https://api-express.churma.codes/api/"' >> .env
-          echo 'VITE_EXPRESS_FILE_URL="https://api-express.churma.codes/storage/"' >> .env
-          echo 'VITE_SPRING_URL="https://api-java.churma.codes/api"' >> .env
-          echo 'VITE_SPRING_FILE_URL="https://api-java.churma.codes/storage/"' >> .env
-          echo 'VITE_STORAGE_CDN_URL="https://cdn.churma.codes/"' >> .env
-
-      - name: Build Application
-        run: npm run build
-
-      - name: Activate Frontend Deployment on VPS
+      - name: Deploy Service via SSH
         uses: appleboy/ssh-action@v1
         env:
           TARGET_TAG: ${{ github.ref_name }}
