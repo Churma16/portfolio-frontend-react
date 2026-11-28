@@ -9,6 +9,7 @@ import {
     Globe,
     Scale,
     Mail,
+    Activity,
     ArrowLeft,
     Shield,
     type LucideIcon,
@@ -27,6 +28,7 @@ const SECTION_ICON_MAP: Record<PrivacyPolicySectionIconName, LucideIcon> = {
     Globe,
     Scale,
     Mail,
+    Activity,
 };
 
 const sectionVariants = {
