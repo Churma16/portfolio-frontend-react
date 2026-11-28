@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {Project} from "@/types";
 import ProjectCard from "./ProjectCard.tsx";
+import ProjectCollapsibleCard from "./ProjectCollapsibleCard.tsx";
 import ProjectModal from "@/features/projects/public/components/ProjectModal.tsx";
 import {useStoragePath} from "@/hooks/useStoragePath.ts";
 import {trackEvent} from "@/lib/telemetry";
@@ -11,8 +12,9 @@ interface ProjectShowcaseProps {
 
 export default function ProjectShowcase({projects}: ProjectShowcaseProps) {
     const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [expandedId, setExpandedId] = useState<number | null>(() => projects[0]?.id ?? null);
+
     const selectedProject: Project | undefined = projects.find((p) => p.id === selectedId);
-    
     const StoragePath = useStoragePath();
 
     useEffect(() => {
@@ -26,22 +28,40 @@ export default function ProjectShowcase({projects}: ProjectShowcaseProps) {
         };
     }, [selectedId]);
 
+    const handleOpenDetails = (project: Project) => {
+        trackEvent("project_view", {
+            project: project.title,
+            project_id: String(project.id),
+        });
+        setSelectedId(project.id);
+    };
+
     return (
         <div className="container mx-auto lg:px-4">
-            {/* GRID PROJECT */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* MOBILE: Collapsible Cards View (< md) */}
+            <div className="flex flex-col gap-3.5 md:hidden">
+                {projects.map((project, index) => (
+                    <ProjectCollapsibleCard
+                        key={project.id}
+                        index={index}
+                        project={project}
+                        isExpanded={expandedId === project.id}
+                        onToggle={() =>
+                            setExpandedId((prev) => (prev === project.id ? null : project.id))
+                        }
+                        onViewDetails={() => handleOpenDetails(project)}
+                    />
+                ))}
+            </div>
+
+            {/* DESKTOP / TABLET: Grid View (md+) */}
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {projects.map((project, index) => (
                     <ProjectCard
                         key={project.id}
                         index={index}
                         project={project}
-                        onClick={() => {
-                            trackEvent("project_view", {
-                                project: project.title,
-                                project_id: String(project.id),
-                            });
-                            setSelectedId(project.id);
-                        }}
+                        onClick={() => handleOpenDetails(project)}
                     />
                 ))}
             </div>
