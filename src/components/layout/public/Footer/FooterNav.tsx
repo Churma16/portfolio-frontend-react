@@ -6,14 +6,14 @@ export default function FooterNav() {
             <Link to="/#home" className="hover:text-primary transition-colors">
                 Home
             </Link>
+            <Link to="/#about" className="hover:text-primary transition-colors">
+                About
+            </Link>
             <Link to="/#projects" className="hover:text-primary transition-colors">
                 Projects
             </Link>
             <Link to="/#contact" className="hover:text-primary transition-colors">
                 Contact
-            </Link>
-            <Link to="/#about" className="hover:text-primary transition-colors">
-                About
             </Link>
         </nav>
     );
