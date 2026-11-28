@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/Churma16/portfolio-frontend-react/compare/v1.1.3...v1.2.0) (2026-11-28)
+
+
+### Features
+
+* **projects:** add mobile collapsible cards and fix modal image scaling ([#10](https://github.com/Churma16/portfolio-frontend-react/issues/10)) ([181c790](https://github.com/Churma16/portfolio-frontend-react/commit/181c790ee1b5cde3a344f3f38899539343fcbd6c))
+
 ## [1.1.3](https://github.com/Churma16/portfolio-frontend-react/compare/v1.1.2...v1.1.3) (2026-11-28)
 
 ## [1.1.2](https://github.com/Churma16/portfolio-frontend-react/compare/v1.1.1...v1.1.2) (2026-11-28)
