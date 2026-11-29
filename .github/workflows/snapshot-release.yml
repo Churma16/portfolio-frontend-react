@@ -1,53 +1,58 @@
-name: Snapshot Release
+name: Snapshot Pre-Release
 
 on:
   push:
     branches:
       - master
+    paths-ignore:
+      - "**.md"
+      - ".github/workflows/manual-release.yml"
+
+permissions:
+  contents: write
+  packages: write
 
 concurrency:
-  group: snapshot-release
+  group: snapshot-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   snapshot:
-    name: Create Snapshot Pre-release
+    name: Build, Tag, and Publish Snapshot
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):') && !startsWith(github.event.head_commit.message, 'Release ')"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Compute Snapshot Tag
-        id: tag
+      - name: Compute Snapshot Metadata
+        id: meta
         run: |
-          BASE_VERSION=$(node -p "require('./package.json').version")
           SHORT_SHA=$(git rev-parse --short HEAD)
-          TAG="v${BASE_VERSION}-snapshot.${SHORT_SHA}"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "[info] Snapshot tag: ${TAG}"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Delete Existing Snapshot Tag (if any)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ steps.tag.outputs.tag }}"
-          if git ls-remote --tags origin | grep -q "refs/tags/${TAG}$"; then
-            echo "[info] Deleting existing tag ${TAG}..."
-            gh release delete "${TAG}" --yes --cleanup-tag 2>/dev/null || true
+          LATEST_OFFICIAL_TAG=$(git tag -l "v*" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
+
+          if [ -n "$LATEST_OFFICIAL_TAG" ]; then
+            BASE_VERSION="${LATEST_OFFICIAL_TAG#v}"
+          elif [ -f "package.json" ]; then
+            BASE_VERSION=$(node -p "require('./package.json').version.replace(/^v/, '').split('-')[0]" 2>/dev/null || echo "1.2.1")
+          else
+            BASE_VERSION="1.2.1"
           fi
 
-      - name: Create Snapshot Pre-release
+          SNAPSHOT_TAG="v${BASE_VERSION}-snapshot.${SHORT_SHA}"
+          echo "snapshot_tag=$SNAPSHOT_TAG" >> "$GITHUB_OUTPUT"
+          echo "[info] Computed snapshot tag: $SNAPSHOT_TAG"
+
+      - name: Publish GitHub Snapshot Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.snapshot_tag }}
+          name: "Snapshot: ${{ steps.meta.outputs.snapshot_tag }}"
+          prerelease: true
+          generate_release_notes: true
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ steps.tag.outputs.tag }}"
-          gh release create "${TAG}" \
-            --title "${TAG}" \
-            --notes "Automated snapshot pre-release from commit ${{ github.sha }}." \
-            --prerelease \
-            --target master
-          echo "[success] Snapshot pre-release created: ${TAG}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

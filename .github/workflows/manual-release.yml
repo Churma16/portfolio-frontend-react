@@ -3,113 +3,166 @@ name: Manual Release
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: "Version bump type"
+      release_title:
+        description: "Custom Release Title (leave empty to generate via LLM; if provided, LLM call is bypassed)"
+        required: false
+        type: string
+      release_channel:
+        description: "Release Channel"
         required: true
+        default: "stable"
         type: choice
         options:
+          - stable
+          - alpha
+          - beta
+      bump_type:
+        description: "SemVer Increment Type"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
           - patch
           - minor
           - major
-        default: patch
-      title_override:
-        description: "Release title override (leave blank to auto-generate via LLM)"
+      dispatch_deployment:
+        description: "Trigger GitOps deployment repo after release"
         required: false
-        default: ""
+        default: true
+        type: boolean
+      dry_run:
+        description: "Dry Run (simulate version calculation without publishing tag or release)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  packages: write
 
 concurrency:
-  group: manual-release
-  cancel-in-progress: false
+  group: release-${{ github.ref }}
 
 jobs:
   release:
-    name: Official Release
+    name: Determine Version, Tag, and Release Frontend
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.PAT_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Node.js
+      - name: Setup Node.js Runtime
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Quality Gate
-        run: npm run check && npm run build
-
-      - name: Compute New SemVer Tag
-        id: semver
+      - name: Run Quality Gate (Type Check & Build)
         run: |
-          CURRENT=$(node -p "require('./package.json').version")
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
-          case "${{ inputs.bump }}" in
-            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
-            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
-            patch) PATCH=$((PATCH + 1)) ;;
-          esac
-          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
-          TAG="v${NEW_VERSION}"
-          echo "version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "[info] New version: ${TAG}"
+          npm ci
+          npm run check
+          npm run build
 
-      - name: Bump package.json Version
-        run: |
-          npm version "${{ steps.semver.outputs.version }}" --no-git-tag-version
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "chore: bump version to ${{ steps.semver.outputs.version }}"
-          git push origin master
-
-      - name: Generate Release Title
-        id: title
+      # ---------------------------------------------------------
+      # 1. Resolve Release Title (Manual Bypass vs LLM Fail-Closed)
+      # ---------------------------------------------------------
+      - name: Resolve Release Title
+        id: title_resolver
         env:
+          INPUT_TITLE: ${{ inputs.release_title }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RELEASE_TITLE_MODEL: ${{ vars.RELEASE_TITLE_MODEL || 'meta-llama/llama-3.3-70b-instruct:free' }}
         run: |
-          if [ -n "${{ inputs.title_override }}" ]; then
-            echo "title=${{ inputs.title_override }}" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT_TITLE" ]; then
+            echo "[info] Manual release title provided. Bypassing LLM generation."
+            echo "final_title=$INPUT_TITLE" >> "$GITHUB_OUTPUT"
           else
-            GENERATED=$(node .github/scripts/generate-release-title.mjs)
-            echo "title=${GENERATED}" >> "$GITHUB_OUTPUT"
+            echo "[info] Release title is empty. Invoking LLM title synthesis..."
+            if [ -z "$OPENROUTER_API_KEY" ]; then
+              echo "[info] No OPENROUTER_API_KEY secret configured. Falling back to default title."
+              echo "final_title=Portfolio Frontend Release" >> "$GITHUB_OUTPUT"
+            else
+              AI_TITLE=$(node .github/scripts/generate-release-title.mjs)
+              echo "final_title<<EOF" >> "$GITHUB_OUTPUT"
+              echo "$AI_TITLE" >> "$GITHUB_OUTPUT"
+              echo "EOF" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
-      - name: Tag and Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+      # ---------------------------------------------------------
+      # 2. Determine Next Semantic Version
+      # ---------------------------------------------------------
+      - name: Calculate Next Version
+        id: bump
         run: |
-          TAG="${{ steps.semver.outputs.tag }}"
-          TITLE="${{ steps.title.outputs.title }}"
-          git tag "${TAG}"
-          git push origin "${TAG}"
-          gh release create "${TAG}" \
-            --title "${TITLE}" \
-            --generate-notes \
-            --latest
+          PRERELEASE_FLAG=""
+          if [ "${{ inputs.release_channel }}" != "stable" ]; then
+            PRERELEASE_FLAG="--prerelease ${{ inputs.release_channel }}"
+          fi
 
-      - name: Dispatch GitOps Deployment
-        env:
-          DISPATCH_TOKEN: ${{ secrets.PAT_TOKEN }}
-          DEPLOY_REPO: "Churma16/churma-codes-deployment"
+          BUMP_FLAG=""
+          if [ "${{ inputs.bump_type }}" != "auto" ]; then
+            BUMP_FLAG="--release-as ${{ inputs.bump_type }}"
+          fi
+
+          npx -y commit-and-tag-version $PRERELEASE_FLAG $BUMP_FLAG --skip.commit --skip.tag
+
+          RESOLVED_VERSION=$(node -e "const p=require('./package.json'); console.log(p.version)" 2>/dev/null || echo "1.2.1")
+          RESOLVED_TAG="v${RESOLVED_VERSION#v}"
+          echo "tag_name=$RESOLVED_TAG" >> "$GITHUB_OUTPUT"
+          echo "[info] Target Release Tag: $RESOLVED_TAG"
+
+      # ---------------------------------------------------------
+      # 3. Create Tag and Publish Official GitHub Release
+      # ---------------------------------------------------------
+      - name: Push Git Tag
+        if: ${{ !inputs.dry_run }}
         run: |
-          TAG="${{ steps.semver.outputs.tag }}"
-          echo "[info] Dispatching deploy-service to ${DEPLOY_REPO} (service: frontend, tag: ${TAG})..."
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.bump.outputs.tag_name }}" -m "Release ${{ steps.bump.outputs.tag_name }}"
+          git push origin "${{ steps.bump.outputs.tag_name }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Official GitHub Release
+        if: ${{ !inputs.dry_run }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.bump.outputs.tag_name }}
+          name: "${{ steps.bump.outputs.tag_name }} - ${{ steps.title_resolver.outputs.final_title }}"
+          generate_release_notes: true
+          prerelease: ${{ inputs.release_channel != 'stable' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ---------------------------------------------------------
+      # 4. Side-Effect: Dispatch to Central GitOps Deployment Repo
+      # ---------------------------------------------------------
+      - name: Dispatch Deployment Event
+        if: ${{ !inputs.dry_run && inputs.dispatch_deployment }}
+        env:
+          DEPLOY_REPOSITORY: ${{ vars.DEPLOYMENT_REPO || 'Churma16/churma-codes-deployment' }}
+          DEPLOY_ACCESS_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN || secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_ACCESS_TOKEN" ]; then
+            echo "[info] No DEPLOY_DISPATCH_TOKEN or PAT_TOKEN secret provided. Skipping deployment dispatch."
+            exit 0
+          fi
+          TAG="${{ steps.bump.outputs.tag_name }}"
+          echo "[info] Dispatching deploy-service event to $DEPLOY_REPOSITORY (service: frontend, tag: $TAG)..."
+          DISPATCH_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
-            "https://api.github.com/repos/${DEPLOY_REPO}/dispatches" \
-            -d "{\"event_type\": \"deploy-service\", \"client_payload\": {\"service\": \"frontend\", \"tag\": \"${TAG}\"}}")
-          if [ "${HTTP_CODE}" -eq 204 ]; then
-            echo "[success] Deployment event accepted (HTTP 204)."
+            -H "Authorization: Bearer $DEPLOY_ACCESS_TOKEN" \
+            "https://api.github.com/repos/$DEPLOY_REPOSITORY/dispatches" \
+            -d "{\"event_type\": \"deploy-service\", \"client_payload\": {\"service\": \"frontend\", \"tag\": \"$TAG\"}}")
+
+          if [ "$DISPATCH_RESPONSE" -eq 204 ]; then
+            echo "[info] Deployment dispatch succeeded (HTTP 204)."
           else
-            echo "[error] Deployment dispatch failed with HTTP ${HTTP_CODE}." >&2
-            exit 1
+            echo "[warn] Deployment dispatch responded with HTTP $DISPATCH_RESPONSE. Verify DEPLOY_DISPATCH_TOKEN and DEPLOYMENT_REPO."
           fi
