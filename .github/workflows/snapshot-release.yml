@@ -1,0 +1,53 @@
+name: Snapshot Release
+
+on:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: snapshot-release
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    name: Create Snapshot Pre-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute Snapshot Tag
+        id: tag
+        run: |
+          BASE_VERSION=$(node -p "require('./package.json').version")
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          TAG="v${BASE_VERSION}-snapshot.${SHORT_SHA}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "[info] Snapshot tag: ${TAG}"
+
+      - name: Delete Existing Snapshot Tag (if any)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          if git ls-remote --tags origin | grep -q "refs/tags/${TAG}$"; then
+            echo "[info] Deleting existing tag ${TAG}..."
+            gh release delete "${TAG}" --yes --cleanup-tag 2>/dev/null || true
+          fi
+
+      - name: Create Snapshot Pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          gh release create "${TAG}" \
+            --title "${TAG}" \
+            --notes "Automated snapshot pre-release from commit ${{ github.sha }}." \
+            --prerelease \
+            --target master
+          echo "[success] Snapshot pre-release created: ${TAG}"
