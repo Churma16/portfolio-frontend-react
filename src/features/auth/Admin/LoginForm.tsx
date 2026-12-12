@@ -73,7 +73,7 @@ export default function LoginForm({
 
                 {/* Email Field */}
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                    <label htmlFor="admin-email" className="text-xs font-bold uppercase tracking-widest text-slate-500">
                         {isGlitch ? "TARGET_ID" : "Email Address"}
                     </label>
                     <div className="relative">
@@ -85,11 +85,13 @@ export default function LoginForm({
                             )}
                         </div>
                         <input
+                            id="admin-email"
                             type="email"
                             required
+                            autoComplete="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className={`w-full rounded-lg pl-10 pr-4 py-3 outline-none transition-none ${
+                            className={`w-full rounded-lg pl-10 pr-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-none ${
                                 !isGlitch &&
                                 "bg-background/50 border border-border/50 focus:border-primary text-foreground placeholder:text-muted-foreground"
                             }`}
@@ -100,7 +102,7 @@ export default function LoginForm({
 
                 {/* Password Field */}
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                    <label htmlFor="admin-password" className="text-xs font-bold uppercase tracking-widest text-slate-500">
                         {isGlitch ? "DECRYPT_KEY" : "Password"}
                     </label>
                     <div className="relative">
@@ -112,11 +114,13 @@ export default function LoginForm({
                             )}
                         </div>
                         <input
+                            id="admin-password"
                             type="password"
                             required
+                            autoComplete="current-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className={`w-full rounded-lg pl-10 pr-4 py-3 outline-none transition-none ${
+                            className={`w-full rounded-lg pl-10 pr-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-none ${
                                 !isGlitch &&
                                 "bg-background/50 border border-border/50 focus:border-primary text-foreground placeholder:text-muted-foreground"
                             }`}

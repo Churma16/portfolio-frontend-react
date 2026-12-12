@@ -18,7 +18,7 @@ export default function HeroBadge({ isHireable }: HeroBadgeProps) {
                 >
                     <span className="relative flex h-2 w-2">
                         <span
-                            className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                            className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
                     </span>
                     <span>Available for Hire</span>
@@ -30,10 +30,10 @@ export default function HeroBadge({ isHireable }: HeroBadgeProps) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.5 }}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold uppercase tracking-wider mx-auto lg:mx-0"
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/20 border border-border text-muted-foreground text-xs font-bold uppercase tracking-wider mx-auto lg:mx-0"
                 >
                     <span className="relative flex h-2 w-2">
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-400" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-muted-foreground" />
                     </span>
                     <span>Not Available</span>
                 </motion.div>

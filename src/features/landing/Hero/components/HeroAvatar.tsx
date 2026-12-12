@@ -16,7 +16,7 @@ export default function HeroAvatar({ avatarUrl, isLoading }: HeroAvatarProps) {
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[400px] lg:h-[400px] mx-auto">
 
 
-                <div className="relative w-full h-full rounded-3xl bg-slate-800 border border-white/10 overflow-hidden shadow-2xl rotate-3 hover:rotate-0 transition-all duration-500">
+                <div className="relative w-full h-full rounded-3xl bg-card border border-border/50 overflow-hidden shadow-2xl rotate-3 hover:rotate-0 transition-all duration-500">
                     <AnimatePresence mode="wait">
                         {isLoading ? (
                             <motion.div
@@ -25,7 +25,7 @@ export default function HeroAvatar({ avatarUrl, isLoading }: HeroAvatarProps) {
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 transition={{ duration: 0.3 }}
-                                className="w-full h-full rounded-3xl bg-gradient-to-br from-slate-700/50 to-slate-800/50 animate-pulse"
+                                className="w-full h-full rounded-3xl bg-gradient-to-br from-muted/40 to-muted/60 animate-pulse"
                             />
                         ) : avatarUrl ? (
                             <motion.img
@@ -41,13 +41,13 @@ export default function HeroAvatar({ avatarUrl, isLoading }: HeroAvatarProps) {
                         ) : null}
                     </AnimatePresence>
 
-                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-md border-t border-white/10">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-md border-t border-border/50">
                         <div className="flex gap-2 mb-2">
                             <div className="w-2 h-2 rounded-full bg-red-500" />
                             <div className="w-2 h-2 rounded-full bg-yellow-500" />
                             <div className="w-2 h-2 rounded-full bg-green-500" />
                         </div>
-                        <p className="text-[10px] font-mono text-green-500">
+                        <p className="text-xs font-mono text-green-400">
                             $ git commit -m "Initial Commit"
                         </p>
                     </div>

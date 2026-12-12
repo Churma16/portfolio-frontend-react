@@ -17,7 +17,7 @@ export default function Hero() {
     const storagePath = useStoragePath();
 
     return (
-        <section className="relative overflow-hidden pt-10 pb-20 lg:pt-8 lg:pb-32 flex flex-col">
+        <section id="home" className="relative overflow-hidden pt-10 pb-20 lg:pt-8 lg:pb-32 flex flex-col scroll-mt-20">
             {/* Dot Pattern Background (Commented out for now)
             <div 
                 className="absolute inset-0 z-0 pointer-events-none"

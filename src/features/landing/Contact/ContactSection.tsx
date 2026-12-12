@@ -12,10 +12,11 @@ export default function ContactSection() {
         handleSubmit,
         isPending,
         isSuccess,
+        submissionError,
     } = useContactForm();
 
     return (
-        <section id="contact" className="py-24 relative overflow-hidden">
+        <section id="contact" className="py-24 relative overflow-hidden scroll-mt-20">
             {/* Background Pattern */}
             <div className="absolute inset-0 z-0 pointer-events-none">
                 <div
@@ -84,7 +85,7 @@ export default function ContactSection() {
                             {/* Input Name */}
                             <div className="space-y-2">
                                 <label htmlFor="contact-name" className="text-sm font-medium text-muted-foreground">
-                                    Name
+                                    Name <span className="text-destructive" aria-hidden="true">*</span>
                                 </label>
                                 <input
                                     id="contact-name"
@@ -93,14 +94,18 @@ export default function ContactSection() {
                                     value={formData.name}
                                     onChange={handleChange}
                                     placeholder="John Doe"
+                                    autoComplete="name"
+                                    aria-required="true"
+                                    aria-invalid={!!errors.name}
+                                    aria-describedby={errors.name ? "contact-name-error" : undefined}
                                     className={`w-full bg-background/50 border ${
                                         errors.name
                                             ? "border-destructive/50 focus:border-destructive"
                                             : "border-border focus:border-primary"
-                                    } rounded-lg px-4 py-3 text-foreground outline-none transition-colors`}
+                                    } rounded-lg px-4 py-3 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                                 />
                                 {errors.name && (
-                                    <p className="text-xs text-destructive">
+                                    <p id="contact-name-error" role="alert" className="text-xs text-destructive">
                                         {errors.name}
                                     </p>
                                 )}
@@ -109,7 +114,7 @@ export default function ContactSection() {
                             {/* Input Email */}
                             <div className="space-y-2">
                                 <label htmlFor="contact-email" className="text-sm font-medium text-muted-foreground">
-                                    Email
+                                    Email <span className="text-destructive" aria-hidden="true">*</span>
                                 </label>
                                 <input
                                     id="contact-email"
@@ -118,14 +123,18 @@ export default function ContactSection() {
                                     value={formData.email}
                                     onChange={handleChange}
                                     placeholder="john@example.com"
+                                    autoComplete="email"
+                                    aria-required="true"
+                                    aria-invalid={!!errors.email}
+                                    aria-describedby={errors.email ? "contact-email-error" : undefined}
                                     className={`w-full bg-background/50 border ${
                                         errors.email
                                             ? "border-destructive/50 focus:border-destructive"
                                             : "border-border focus:border-primary"
-                                    } rounded-lg px-4 py-3 text-foreground outline-none transition-colors`}
+                                    } rounded-lg px-4 py-3 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                                 />
                                 {errors.email && (
-                                    <p className="text-xs text-destructive">
+                                    <p id="contact-email-error" role="alert" className="text-xs text-destructive">
                                         {errors.email}
                                     </p>
                                 )}
@@ -135,7 +144,7 @@ export default function ContactSection() {
                         {/* Message */}
                         <div className="space-y-2">
                             <label htmlFor="contact-message" className="text-sm font-medium text-muted-foreground">
-                                Message
+                                Message <span className="text-destructive" aria-hidden="true">*</span>
                             </label>
                             <textarea
                                 id="contact-message"
@@ -144,18 +153,32 @@ export default function ContactSection() {
                                 value={formData.content}
                                 onChange={handleChange}
                                 placeholder="Hi! I have an idea for a project and I'd love to discuss how your experience can help. Let's talk!"
+                                aria-required="true"
+                                aria-invalid={!!errors.content}
+                                aria-describedby={errors.content ? "contact-content-error" : undefined}
                                 className={`w-full bg-background/50 border ${
                                     errors.content
                                         ? "border-destructive/50 focus:border-destructive"
                                         : "border-border focus:border-primary"
-                                } rounded-lg px-4 py-3 text-foreground outline-none transition-colors resize-none`}
+                                } rounded-lg px-4 py-3 text-foreground transition-colors resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                             />
                             {errors.content && (
-                                <p className="text-xs text-destructive">
+                                <p id="contact-content-error" role="alert" className="text-xs text-destructive">
                                     {errors.content}
                                 </p>
                             )}
                         </div>
+
+                        {/* Submission Error Banner */}
+                        {submissionError && (
+                            <div
+                                role="alert"
+                                aria-live="polite"
+                                className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm"
+                            >
+                                {submissionError}
+                            </div>
+                        )}
 
                         {/* Submit Button */}
                         <button

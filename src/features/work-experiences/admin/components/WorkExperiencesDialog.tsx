@@ -11,6 +11,7 @@ import {Input} from "@/components/ui/input.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {CgSpinner} from "react-icons/cg";
+import {HiTrash} from "react-icons/hi2";
 import {WorkExperience} from "@/types";
 import {useTechStacks} from "@/features/tech-stacks/hooks/useTechStacks.ts";
 import {useTags} from "@/features/tags/hooks/useTags.ts";
@@ -107,7 +108,7 @@ export default function WorkExperiencesDialog({
                                     onChange={(e) => handleInputChange("is_current", e.target.checked)}
                                     className="w-4 h-4 rounded border-admin-border/30 bg-black/20 text-primary"
                                 />
-                                <span className="text-sm text-lara-text-tertiary">Currently Working Here</span>
+                                <span className="text-sm text-muted-foreground">Currently Working Here</span>
                             </label>
                         </div>
                     </div>
@@ -163,7 +164,7 @@ export default function WorkExperiencesDialog({
                             </Button>
                         </div>
                         {achievements.length === 0 ? (
-                            <div className="text-xs text-slate-500 italic py-2">
+                            <div className="text-xs text-muted-foreground italic py-2">
                                 No achievements added yet. Click "+ Add Achievement" to add one.
                             </div>
                         ) : (
@@ -181,9 +182,10 @@ export default function WorkExperiencesDialog({
                                             size="sm"
                                             variant="ghost"
                                             onClick={() => handleRemoveAchievement(index)}
-                                            className="h-9 w-9 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                            className="h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                            aria-label="Remove achievement"
                                         >
-                                            ✕
+                                            <HiTrash className="w-4 h-4" />
                                         </Button>
                                     </div>
                                 ))}

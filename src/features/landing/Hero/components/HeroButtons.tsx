@@ -15,24 +15,36 @@ export default function HeroButtons({ cvFileUrl }: HeroButtonsProps) {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-wrap items-center gap-4 pt-6 justify-center lg:justify-start"
         >
-            <PixelButton variant="dark" href="#projects">
+            <PixelButton variant="dark" href="#projects" ariaLabel="Discover Projects">
                 <PixelPlay className="w-5 h-5" />
                 Discover
             </PixelButton>
 
-            <a
-                href={cvFileUrl || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent("cv_download")}
-            >
-                <PixelButton variant="primary">
+            {cvFileUrl ? (
+                <PixelButton
+                    variant="primary"
+                    href={cvFileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent("cv_download")}
+                    ariaLabel="Download Resume"
+                >
                     <PixelDownload className="w-5 h-5" />
                     Resume
                 </PixelButton>
-            </a>
+            ) : (
+                <PixelButton
+                    variant="primary"
+                    disabled
+                    ariaLabel="Resume not available"
+                    className="opacity-60 cursor-not-allowed"
+                >
+                    <PixelDownload className="w-5 h-5" />
+                    Resume
+                </PixelButton>
+            )}
 
-            <PixelButton variant="dark" href="#contact">
+            <PixelButton variant="dark" href="#contact" ariaLabel="Contact Me">
                 <PixelChat className="w-5 h-5" />
                 Contact
             </PixelButton>

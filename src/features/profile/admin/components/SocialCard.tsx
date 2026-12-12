@@ -68,9 +68,9 @@ export default function SocialCard() {
                     </div>
                 ))}
                 {fields.length === 0 && (
-                    <div
-                        className="text-center py-8 text-accent/50 border border-dashed border-admin-border rounded-lg">
-                        No social links added yet.
+                    <div className="flex flex-col items-center justify-center text-center py-8 px-4 text-muted-foreground border border-dashed border-border/50 rounded-xl bg-card/40 space-y-2">
+                        <p className="text-sm">No social links added yet.</p>
+                        <p className="text-xs text-muted-foreground/80">Click "Add Platform" above to link your GitHub, LinkedIn, or other accounts.</p>
                     </div>
                 )}
             </CardContent>

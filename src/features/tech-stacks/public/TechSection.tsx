@@ -4,7 +4,7 @@ import TechHeader from "@/features/tech-stacks/public/components/TechHeader.tsx"
 export default function TechSection() {
 
     return (
-        <section id="tech-stacks" className="py-24 mx-4">
+        <section id="tech-stacks" className="py-24 mx-4 scroll-mt-20">
             <TechHeader/>
             <TechBody/>
         </section>

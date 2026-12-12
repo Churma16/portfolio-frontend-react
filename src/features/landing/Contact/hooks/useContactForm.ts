@@ -19,6 +19,7 @@ export function useContactForm() {
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [submissionError, setSubmissionError] = useState<string | null>(null);
 
     const handleChange = (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -28,12 +29,15 @@ export function useContactForm() {
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: "" }));
         }
+        if (submissionError) {
+            setSubmissionError(null);
+        }
     };
 
-    const validate = (): boolean => {
+    const validate = (): { isValid: boolean; validationErrors: Record<string, string> } => {
         // Honeypot bot detection: silently ignore submission if gotcha is filled
         if (formData.gotcha) {
-            return false;
+            return { isValid: false, validationErrors: {} };
         }
 
         const validationErrors: Record<string, string> = {};
@@ -50,7 +54,10 @@ export function useContactForm() {
         }
 
         setErrors(validationErrors);
-        return Object.keys(validationErrors).length === 0;
+        return {
+            isValid: Object.keys(validationErrors).length === 0,
+            validationErrors,
+        };
     };
 
     const handleSubmit = async (event: FormEvent) => {
@@ -62,9 +69,20 @@ export function useContactForm() {
             return;
         }
 
-        if (!validate()) {
+        const { isValid, validationErrors } = validate();
+        if (!isValid) {
+            // Auto-focus the first invalid field for keyboard & screen reader accessibility
+            const firstErrorField = validationErrors.name
+                ? "contact-name"
+                : validationErrors.email
+                ? "contact-email"
+                : "contact-message";
+            const element = document.getElementById(firstErrorField);
+            element?.focus();
             return;
         }
+
+        setSubmissionError(null);
 
         createMessageMutation.mutate(
             {
@@ -75,9 +93,20 @@ export function useContactForm() {
             {
                 onSuccess: () => {
                     setFormData({ name: "", email: "", content: "", gotcha: "" });
+                    setSubmissionError(null);
                     setTimeout(() => {
                         createMessageMutation.reset();
                     }, 3000);
+                },
+                onError: (error: unknown) => {
+                    const axiosError = error as { response?: { data?: { message?: string } } };
+                    const backendMessage = axiosError?.response?.data?.message;
+                    const errorMessage =
+                        backendMessage ||
+                        (error instanceof Error
+                            ? error.message
+                            : "Failed to send message. Please try again later.");
+                    setSubmissionError(errorMessage);
                 },
             }
         );
@@ -90,5 +119,6 @@ export function useContactForm() {
         handleSubmit,
         isPending: createMessageMutation.isPending,
         isSuccess: createMessageMutation.isSuccess,
+        submissionError,
     };
 }

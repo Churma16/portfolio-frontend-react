@@ -16,9 +16,9 @@ import {ApiProvider} from "@/contexts/ApiContext";
 const queryClient = new QueryClient();
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
-        {/* 👇 QueryProvider MUST be the parent */}
+        {/* QueryProvider MUST be the parent */}
         <QueryClientProvider client={queryClient}>
-            {/* 👇 ApiProvider is the child */}
+            {/* ApiProvider is the child */}
             <ApiProvider>
                 <App/>
                 <Toaster richColors position="top-right"/>

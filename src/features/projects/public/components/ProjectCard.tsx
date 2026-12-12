@@ -4,6 +4,15 @@ import {useEffect, useState} from "react";
 import TechIcon from "../../../../components/common/TechIcon.tsx";
 import {useStoragePath} from "@/hooks/useStoragePath.ts";
 
+const CATEGORY_STYLE_MAP: Record<string, string> = {
+    framework: "bg-cat-framework/20 text-cat-framework-light border-cat-framework/40 group-hover:shadow-cat-framework/20",
+    technique: "bg-cat-technique/20 text-cat-technique-light border-cat-technique/40 group-hover:shadow-cat-technique/20",
+    testing: "bg-cat-testing/20 text-cat-testing-light border-cat-testing/40 group-hover:shadow-cat-testing/20",
+    language: "bg-cat-language/20 text-cat-language-light border-cat-language/40 group-hover:shadow-cat-language/20",
+    tooling: "bg-cat-tooling/20 text-cat-tooling-light border-cat-tooling/40 group-hover:shadow-cat-tooling/20",
+    devops: "bg-cat-devops/20 text-cat-devops-light border-cat-devops/40 group-hover:shadow-cat-devops/20",
+};
+
 interface ProjectCardProps {
     project: Project;
     index: number;
@@ -62,42 +71,13 @@ export default function ProjectCard({
                 {/* Category Badge - Top Left */}
                 {project.category && (
                     <div className="absolute top-4 left-4 z-10">
-                        {project.category.color === "framework" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-framework/20 text-cat-framework-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-framework/40 group-hover:shadow-2xl group-hover:shadow-cat-framework/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
-                        {project.category.color === "technique" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-technique/20 text-cat-technique-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-technique/40 group-hover:shadow-2xl group-hover:shadow-cat-technique/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
-                        {project.category.color === "testing" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-testing/20 text-cat-testing-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-testing/40 group-hover:shadow-2xl group-hover:shadow-cat-testing/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
-                        {project.category.color === "language" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-language/20 text-cat-language-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-language/40 group-hover:shadow-2xl group-hover:shadow-cat-language/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
-                        {project.category.color === "tooling" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-tooling/20 text-cat-tooling-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-tooling/40 group-hover:shadow-2xl group-hover:shadow-cat-tooling/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
-                        {project.category.color === "devops" && (
-                            <span
-                                className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-cat-devops/20 text-cat-devops-light text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border border-cat-devops/40 group-hover:shadow-2xl group-hover:shadow-cat-devops/20 transition-all">
-                                #{project.category.name}
-                            </span>
-                        )}
+                        <span
+                            className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-xl backdrop-blur-xl border transition-all ${
+                                CATEGORY_STYLE_MAP[project.category.color] || "bg-primary/20 text-primary border-primary/40"
+                            }`}
+                        >
+                            #{project.category.name}
+                        </span>
                     </div>
                 )}
             </div>
@@ -110,7 +90,7 @@ export default function ProjectCard({
                 </h3>
 
                 {/* Deskripsi - Mengubah line-clamp menjadi 3 agar tinggi kartu lebih konsisten */}
-                <p className="font-body text-sm leading-relaxed text-slate-400 line-clamp-3 mb-6">
+                <p className="font-body text-sm leading-relaxed text-muted-foreground line-clamp-3 mb-6">
                     {project.content}
                 </p>
 

@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
+import DOMPurify from "dompurify";
 import HeroBadge from "./HeroBadge.tsx";
 import HeroButtons from "./HeroButtons.tsx";
 import { HERO_TAGLINE_LINE1, HERO_TAGLINE_LINE2 } from "../constants/hero.constants.ts";
@@ -42,10 +43,10 @@ export default function HeroContent({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
                         transition={{ duration: 0.3 }}
-                        className="text-lg text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed space-y-2 flex flex-col items-center lg:items-start"
+                        className="text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed space-y-2 flex flex-col items-center lg:items-start"
                     >
-                        <div className="h-4 bg-slate-700/50 rounded animate-pulse w-40"></div>
-                        <div className="h-4 bg-slate-700/50 rounded animate-pulse w-48"></div>
+                        <div className="h-4 bg-muted/30 rounded animate-pulse w-40"></div>
+                        <div className="h-4 bg-muted/30 rounded animate-pulse w-48"></div>
                     </motion.div>
                 ) : (
                     <motion.p
@@ -54,13 +55,13 @@ export default function HeroContent({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
                         transition={{ duration: 0.5, delay: 0.2 }}
-                        className="text-lg text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed"
+                        className="text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed"
                     >
                         Hi, I'm{" "}
                         <span className="text-white font-bold">{name}</span>.{" "}
                         <span
                             dangerouslySetInnerHTML={{
-                                __html: bioShort || "",
+                                __html: DOMPurify.sanitize(bioShort || ""),
                             }}
                         />
                     </motion.p>

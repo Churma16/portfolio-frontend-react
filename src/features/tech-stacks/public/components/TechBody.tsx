@@ -4,6 +4,7 @@ import TechPhysicsBox from "./TechPhysicsBox.tsx";
 import TechGrid from "./TechGrid.tsx";
 import TechSkeletonLoader from "./TechSkeletonLoader.tsx";
 import TechError from "@/features/tech-stacks/public/components/TechError.tsx";
+import EmptyState from "@/components/common/EmptyState.tsx";
 import { TechStack } from "@/types";
 
 const DUMMY_TECH_STACKS: TechStack[] = [
@@ -36,13 +37,25 @@ export default function TechBody() {
                 {isError && !isDevFallback && <TechError/>}
                 {isLoading && <TechSkeletonLoader/>}
                 {(!isError || isDevFallback) && !isLoading && (
-                    <>
-                        {/* Mobile: Physics Playground */}
-                        <TechPhysicsBox techStacks={displayStacks}/>
+                    displayStacks.length === 0 ? (
+                        <div className="py-16 px-4 max-w-2xl mx-auto">
+                            <EmptyState
+                                audience="public"
+                                resourceName="tech stacks"
+                                title="Technical Proficiencies Updating"
+                                description="Tools, frameworks, and programming languages will be listed here once updated."
+                                isCard={true}
+                            />
+                        </div>
+                    ) : (
+                        <>
+                            {/* Mobile: Physics Playground */}
+                            <TechPhysicsBox techStacks={displayStacks}/>
 
-                        {/* Desktop: Categorized Grid */}
-                        <TechGrid techStacks={displayStacks}/>
-                    </>
+                            {/* Desktop: Categorized Grid */}
+                            <TechGrid techStacks={displayStacks}/>
+                        </>
+                    )
                 )}
 
             </AnimatePresence>

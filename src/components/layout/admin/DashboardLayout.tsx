@@ -16,6 +16,7 @@ export default function DashboardLayout() {
         if (location.pathname === "/admin/tags") return "from-secondary";
         if (location.pathname === "/admin/categories") return "from-accent";
         if (location.pathname === "/admin/profile") return "from-destructive";
+        if (location.pathname === "/admin/cache") return "from-accent";
         return "from-primary";
     };
 

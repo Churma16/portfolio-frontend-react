@@ -115,8 +115,9 @@ export default function SetTokenPage() {
                                             <button
                                                 type="button"
                                                 onClick={copyToClipboard}
-                                                className="absolute top-3 right-3 p-2 rounded-lg bg-lara-border/50 hover:bg-primary/20 transition-colors"
+                                                className="absolute top-3 right-3 p-2 rounded-lg bg-border/50 hover:bg-primary/20 transition-colors"
                                                 title="Copy token"
+                                                aria-label="Copy token"
                                             >
                                                 {copied ? (
                                                     <HiCheck className="w-5 h-5 text-cat-testing" />
@@ -187,7 +188,7 @@ export default function SetTokenPage() {
                                 <button
                                     type="button"
                                     onClick={() => navigate("/")}
-                                    className="w-full py-3 rounded-xl font-bold text-accent/70 bg-lara-border/20 hover:bg-lara-border/40 transition-colors border border-border/40 hover:border-border/70 flex items-center justify-center gap-2 group"
+                                    className="w-full py-3 rounded-xl font-bold text-accent/70 bg-secondary hover:bg-secondary/80 transition-colors border border-border/40 hover:border-border/70 flex items-center justify-center gap-2 group"
                                 >
                                     <HiArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                                     Back to Home

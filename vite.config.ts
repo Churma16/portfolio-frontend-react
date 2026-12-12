@@ -17,5 +17,25 @@ export default defineConfig({
         commonjsOptions: {
             include: [/react-icons[\\/]si/, /node_modules/],
         },
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes("node_modules") || id.includes(".vite")) {
+                        if (id.includes("react-icons") || id.includes("react-icons_si")) {
+                            return "si-icons-vendor";
+                        }
+                        if (id.includes("three") || id.includes("@react-three")) {
+                            return "three-vendor";
+                        }
+                        if (id.includes("@tiptap") || id.includes("prosemirror")) {
+                            return "editor-vendor";
+                        }
+                        if (id.includes("matter-js") || id.includes("tsparticles")) {
+                            return "physics-particles-vendor";
+                        }
+                    }
+                },
+            },
+        },
     },
 });

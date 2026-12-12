@@ -1,8 +1,14 @@
 import React from "react";
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "@/components/ui/table.tsx";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table.tsx";
 import TableDataLoading from "./TableDataLoading.tsx";
-import TableNoData from "./TableNoData.tsx";
-import {HiOutlineCube, HiOutlineExclamationTriangle} from "react-icons/hi2";
+import { EmptyState, TableEmptyState } from "./EmptyState.tsx";
 
 export interface ColumnDef<T> {
     header: React.ReactNode;
@@ -22,6 +28,11 @@ interface DataTableProps<T> {
     keyExtractor?: (item: T, index: number) => string | number;
     containerClassName?: string;
     renderMobileCard?: (item: T, index: number) => React.ReactNode;
+    onCreate?: () => void;
+    createLabel?: string;
+    onRetry?: () => void;
+    searchQuery?: string;
+    onResetSearch?: () => void;
 }
 
 export default function DataTable<T>({
@@ -32,10 +43,28 @@ export default function DataTable<T>({
     errorMessage = "Failed to load data.",
     dataName,
     keyExtractor,
-    containerClassName = "rounded-xl border border-white/10 bg-background-blue/50 overflow-hidden",
+    containerClassName = "rounded-xl border border-border/50 bg-card/80 backdrop-blur-md overflow-hidden",
     renderMobileCard,
+    onCreate,
+    createLabel,
+    onRetry,
+    searchQuery,
+    onResetSearch,
 }: DataTableProps<T>) {
     const colSpan = columns.length;
+    const isSearching = Boolean(searchQuery && searchQuery.trim().length > 0);
+
+    const getCreateActionLabel = (): string => {
+        if (createLabel) return createLabel;
+
+        let singularName = dataName;
+        if (singularName.toLowerCase().endsWith("ies")) {
+            singularName = singularName.slice(0, -3) + "y";
+        } else if (singularName.endsWith("s")) {
+            singularName = singularName.slice(0, -1);
+        }
+        return `Add New ${singularName}`;
+    };
 
     const renderDesktopContent = () => {
         if (isLoading) {
@@ -44,19 +73,51 @@ export default function DataTable<T>({
 
         if (isError) {
             return (
-                <TableRow>
-                    <TableCell colSpan={colSpan} className="h-32 text-center text-destructive">
-                        <div className="flex flex-col items-center justify-center gap-2">
-                            <HiOutlineExclamationTriangle className="w-8 h-8 opacity-80" />
-                            <p>{errorMessage}</p>
-                        </div>
-                    </TableCell>
-                </TableRow>
+                <TableEmptyState
+                    audience="admin"
+                    variant="error"
+                    resourceName={dataName}
+                    title="Failed to Load Data"
+                    description={errorMessage}
+                    colSpan={colSpan}
+                    action={
+                        onRetry
+                            ? {
+                                  label: "Try Again",
+                                  onClick: onRetry,
+                                  variant: "default",
+                              }
+                            : undefined
+                    }
+                />
             );
         }
 
         if (data.length === 0) {
-            return <TableNoData data={dataName} colspan={colSpan} />;
+            return (
+                <TableEmptyState
+                    audience="admin"
+                    variant={isSearching ? "search" : "default"}
+                    resourceName={dataName}
+                    searchQuery={searchQuery}
+                    colSpan={colSpan}
+                    action={
+                        isSearching && onResetSearch
+                            ? {
+                                  label: "Clear Search",
+                                  onClick: onResetSearch,
+                                  variant: "outline",
+                              }
+                            : onCreate
+                            ? {
+                                  label: getCreateActionLabel(),
+                                  onClick: onCreate,
+                                  variant: "default",
+                              }
+                            : undefined
+                    }
+                />
+            );
         }
 
         return data.map((item, rowIndex) => {
@@ -67,7 +128,7 @@ export default function DataTable<T>({
             return (
                 <TableRow
                     key={rowKey}
-                    className="border-white/5 hover:bg-white/5 transition-colors"
+                    className="border-b border-border/40 hover:bg-muted/40 transition-colors"
                 >
                     {columns.map((column, colIndex) => {
                         const cellValue =
@@ -124,19 +185,50 @@ export default function DataTable<T>({
 
         if (isError) {
             return (
-                <div className="flex flex-col items-center justify-center p-8 bg-card/50 rounded-xl border border-destructive/30 text-destructive gap-2 text-center">
-                    <HiOutlineExclamationTriangle className="w-8 h-8 opacity-80" />
-                    <p className="text-sm">{errorMessage}</p>
-                </div>
+                <EmptyState
+                    audience="admin"
+                    variant="error"
+                    resourceName={dataName}
+                    title="Failed to Load Data"
+                    description={errorMessage}
+                    isCard={true}
+                    action={
+                        onRetry
+                            ? {
+                                  label: "Try Again",
+                                  onClick: onRetry,
+                                  variant: "default",
+                              }
+                            : undefined
+                    }
+                />
             );
         }
 
         if (data.length === 0) {
             return (
-                <div className="flex flex-col items-center justify-center p-8 bg-card/50 rounded-xl border border-border/40 text-muted-foreground gap-2 text-center">
-                    <HiOutlineCube className="w-8 h-8 opacity-50" />
-                    <p className="text-sm">No {dataName} found. Start by creating one!</p>
-                </div>
+                <EmptyState
+                    audience="admin"
+                    variant={isSearching ? "search" : "default"}
+                    resourceName={dataName}
+                    searchQuery={searchQuery}
+                    isCard={true}
+                    action={
+                        isSearching && onResetSearch
+                            ? {
+                                  label: "Clear Search",
+                                  onClick: onResetSearch,
+                                  variant: "outline",
+                              }
+                            : onCreate
+                            ? {
+                                  label: getCreateActionLabel(),
+                                  onClick: onCreate,
+                                  variant: "default",
+                              }
+                            : undefined
+                    }
+                />
             );
         }
 
@@ -172,7 +264,7 @@ export default function DataTable<T>({
                     return (
                         <div
                             key={rowKey}
-                            className="bg-card/70 border border-border/50 rounded-xl p-4 space-y-3 backdrop-blur-sm shadow-md"
+                            className="bg-card/80 border border-border/50 rounded-xl p-4 space-y-3 backdrop-blur-sm shadow-md"
                         >
                             {/* Card Header with ID and Actions/Order */}
                             {(idColumn || actionsColumn || orderColumn) && (
@@ -242,12 +334,12 @@ export default function DataTable<T>({
             {/* Desktop Table View */}
             <div className={`hidden md:block ${containerClassName}`}>
                 <Table>
-                    <TableHeader className="bg-white/5">
-                        <TableRow className="border-white/5 hover:bg-transparent">
+                    <TableHeader className="bg-muted/30">
+                        <TableRow className="border-b border-border/40 hover:bg-transparent">
                             {columns.map((column, index) => (
                                 <TableHead
                                     key={index}
-                                    className={column.headerClassName || "text-slate-300"}
+                                    className={column.headerClassName || "text-muted-foreground"}
                                 >
                                     {column.header}
                                 </TableHead>

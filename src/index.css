@@ -161,7 +161,7 @@
 
         /* Brand Primary: Node.js Green (#68A063 roughly HSL(114, 25%, 51%), we use a bit more vibrant for UI) */
         --primary: 114 30% 51%; 
-        --primary-foreground: 0 0% 100%;
+        --primary-foreground: 0 0% 0%;
         --primary-hover: 114 30% 41%;
         --primary-shadow: 114 30% 20%;
         --hero-gradient-start: 114 30% 51%;
@@ -337,6 +337,12 @@
 body.critical-error {
     animation: shake 0.2s cubic-bezier(.36, .07, .19, .97) both infinite;
     filter: invert(1) contrast(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.critical-error {
+        animation: none;
+    }
 }
 
 @keyframes shake {
