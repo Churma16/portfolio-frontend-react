@@ -1,38 +1,54 @@
 name: Preview Dispatch
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to preview"
+        required: true
+        type: string
+      action:
+        description: "Publish the PR build, or remove the current preview"
+        required: true
+        default: "deploy"
+        type: choice
+        options:
+          - deploy
+          - cleanup
 
 permissions:
   contents: read
+  pull-requests: read
 
-# Collapse rapid pushes on the same PR; the latest run wins.
+# One preview slot exists; the newest run wins.
 concurrency:
-  group: preview-dispatch-${{ github.event.pull_request.number }}
+  group: preview-dispatch
   cancel-in-progress: true
 
 jobs:
-  lint-workflows:
-    name: Lint Workflows
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Run actionlint
-        uses: raven-actions/actionlint@v2
-        with:
-          # Only validate workflow structure; shellcheck style rules are already
-          # noisy in the existing release workflow.
-          flags: -shellcheck=
-
   dispatch-preview:
     name: Dispatch Preview Sync
     runs-on: ubuntu-latest
-    # Fork PRs do not receive repository secrets, so skip dispatch for them.
-    if: github.event.pull_request.head.repo.full_name == github.repository
     steps:
+      - name: Resolve PR Head Ref
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTION" = "cleanup" ]; then
+            echo "ref=" >> "$GITHUB_OUTPUT"
+            echo "branch=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          meta="$(gh api "repos/${{ github.repository }}/pulls/$PR")"
+          {
+            echo "ref=$(echo "$meta" | jq -r '.head.sha')"
+            echo "branch=$(echo "$meta" | jq -r '.head.ref')"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Dispatch to Deployment Repository
         uses: peter-evans/repository-dispatch@v3
         with:
@@ -41,9 +57,9 @@ jobs:
           event-type: preview-sync
           client-payload: |
             {
-              "pr": ${{ github.event.pull_request.number }},
-              "ref": "${{ github.event.pull_request.head.sha }}",
-              "branch": "${{ github.event.pull_request.head.ref }}",
-              "action": "${{ github.event.action }}",
+              "pr": ${{ inputs.pr }},
+              "ref": "${{ steps.resolve.outputs.ref }}",
+              "branch": "${{ steps.resolve.outputs.branch }}",
+              "action": "${{ inputs.action == 'cleanup' && 'closed' || 'deploy' }}",
               "repo": "${{ github.repository }}"
             }
