@@ -1,49 +1,18 @@
 import {motion, useReducedMotion} from "framer-motion";
-import {HiShieldCheck} from "react-icons/hi2";
-import {SiCloudflare, SiDigitalocean, SiGo, SiLaravel, SiMysql, SiPostgresql, SiReact, SiUbuntu, SiExpress, SiDocker, SiSpringboot} from "react-icons/si";
+import {HiCloud, HiShieldCheck, HiServerStack} from "react-icons/hi2";
+import {SiCloudflare, SiGo, SiLaravel, SiPostgresql, SiReact, SiUbuntu, SiExpress, SiDocker, SiSpringboot, SiNginx} from "react-icons/si";
 
 import {useApi} from "@/contexts/useApi.ts";
+import StackBox from "./StackBox.tsx";
 
-// 1. KOMPONEN KARTU (StackBox)
-const StackBox = ({title, icon, items, themeColor = "text-blue-400", bgColor = "bg-blue-400"}: {
-    title: string;
-    icon: React.ReactNode;
-    items: string[];
-    themeColor?: string;
-    bgColor?: string;
-}) => (
-
-    <div className="flex-1 bg-card border border-white/10 p-5 rounded-xl w-full h-full shadow-2xl shadow-black/50">
-        <div className="flex items-center gap-3 mb-4 border-b border-white/5 pb-3">
-            <div className={`p-2 bg-white/5 rounded-lg ${themeColor}`}>
-                {icon}
-            </div>
-            <h4 className="font-heading font-bold text-foreground text-md">
-                {title}
-            </h4>
-        </div>
-        <ul className="space-y-2">
-            {items.map((item: string, i: number) => (
-                <li
-                    key={i}
-                    className="text-muted-foreground text-xs font-mono flex items-center gap-2"
-                >
-                    <span className={`w-1.5 h-1.5 rounded-full ${bgColor}`}/>
-                    {item}
-                </li>
-            ))}
-        </ul>
-    </div>
-);
-
-// 2. WRAPPER ANIMASI SHUFFLE (Grid Stacking)
-const ShuffleStack = ({activeId, children}: { activeId: string; children: React.ReactNode[] }) => {
+// 1. WRAPPER ANIMASI SHUFFLE (Grid Stacking)
+const ShuffleStack = ({activeId, children}: { activeId: string; children: React.ReactElement<{ id?: string }>[] }) => {
     const order = ['laravel', 'go', 'express', 'spring'];
 
     return (
         <div className="grid w-full min-w-[200px]" style={{gridTemplateAreas: "'stack'"}}>
-            {children.map((child: any) => {
-                const childId = child.props.id || child.key?.replace('.$', '');
+            {children.map((child: React.ReactElement<{ id?: string }>) => {
+                const childId = child.props.id || child.key?.replace('.$', '') || '';
                 
                 const activeIndex = order.indexOf(activeId) !== -1 ? order.indexOf(activeId) : 0;
                 const childIndex = order.indexOf(childId) !== -1 ? order.indexOf(childId) : 0;
@@ -171,7 +140,6 @@ const VerticalDataFlow = ({label, height = "h-12"}: { label: string; height?: st
 
 export default function ArchitectureDiagram() {
     const {activeBackend} = useApi();
-    const isGo = activeBackend === 'go';
 
 
     const apiCards = [
@@ -213,8 +181,8 @@ export default function ArchitectureDiagram() {
         {
             id: "laravel",
             title: "Storage & Cache",
-            icon: <SiMysql className="w-6 h-6"/>,
-            items: ["MySQL 8", "Redis Cache", "Bind Mount Storage"],
+            icon: <SiPostgresql className="w-6 h-6"/>,
+            items: ["PostgreSQL 15", "Redis Cache", "laravel-public volume"],
             themeColor: "text-blue-500",
             bgColor: "bg-blue-500"
         },
@@ -222,7 +190,7 @@ export default function ArchitectureDiagram() {
             id: "go",
             title: "Storage & Cache",
             icon: <SiPostgresql className="w-6 h-6"/>,
-            items: ["PostgreSQL 15", "Redis Cache", "Bind Mount Storage"],
+            items: ["PostgreSQL 15", "Redis Cache"],
             themeColor: "text-blue-500",
             bgColor: "bg-blue-500"
         },
@@ -230,7 +198,7 @@ export default function ArchitectureDiagram() {
             id: "express",
             title: "Storage & Cache",
             icon: <SiPostgresql className="w-6 h-6"/>,
-            items: ["PostgreSQL 15", "Redis Cache", "Bind Mount Storage"],
+            items: ["PostgreSQL 15", "Redis Cache"],
             themeColor: "text-green-500",
             bgColor: "bg-green-500"
         },
@@ -238,7 +206,7 @@ export default function ArchitectureDiagram() {
             id: "spring",
             title: "Storage & Cache",
             icon: <SiPostgresql className="w-6 h-6"/>,
-            items: ["PostgreSQL 15", "Redis Cache", "Bind Mount Storage"],
+            items: ["PostgreSQL 15", "Redis Cache"],
             themeColor: "text-red-500",
             bgColor: "bg-red-500"
         }
@@ -279,6 +247,22 @@ export default function ArchitectureDiagram() {
             <DataFlow label="Proxied Traffic" width="w-24"/>
             <VerticalDataFlow label="Proxied Traffic"/>
 
+            {/* 2b. ZONA GATEWAY (NGINX LAYERS) */}
+            <div className="relative flex flex-col items-center gap-2 shrink-0">
+                <span className="text-xs text-emerald-400 uppercase tracking-widest font-bold">Gateway</span>
+                <div className="flex flex-col gap-3 w-56">
+                    <StackBox title="vps-gateway" icon={<SiNginx className="w-6 h-6"/>}
+                              items={["Nginx 80 / 443", "Real-IP & Bot Guard", "444 Default Drop"]}
+                              themeColor="text-emerald-400" bgColor="bg-emerald-400"/>
+                    <StackBox title="churma-edge-nginx" icon={<SiNginx className="w-6 h-6"/>}
+                              items={["Static SPA Router", "api-* Proxy", "preview.churma.codes"]}
+                              themeColor="text-emerald-400" bgColor="bg-emerald-400"/>
+                </div>
+            </div>
+
+            <DataFlow label="Internal Route" width="w-24"/>
+            <VerticalDataFlow label="Internal Route"/>
+
 
             {/* 3. ZONA SERVER (SHUFFLE STACKS) */}
             <div
@@ -286,8 +270,8 @@ export default function ArchitectureDiagram() {
                 <div
                     className="absolute -top-4 left-6 bg-background py-1.5 border border-primary/30 rounded-full flex items-center shadow-lg shadow-primary/10 divide-x divide-muted-foreground/20">
                     <div className="flex items-center gap-1.5 px-3 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
-                        <SiDigitalocean className="text-[#0080FF] text-lg"/>
-                        <span>VPS</span>
+                        <HiCloud className="text-[#0052D9] text-lg"/>
+                        <span>Tencent Cloud</span>
                     </div>
                     <div className="flex items-center gap-1.5 px-3 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
                         <SiUbuntu className="text-orange-500 text-lg"/>
@@ -323,6 +307,16 @@ export default function ArchitectureDiagram() {
                             />
                         ))}
                     </ShuffleStack>
+
+                    <DataFlow label="" width="w-16"/>
+                    <VerticalDataFlow label="" height="h-7"/>
+
+                    {/* [stack-services] SUPPORTING SERVICES */}
+                    <div className="w-56 shrink-0">
+                        <StackBox title="Supporting Services" icon={<HiServerStack className="w-6 h-6"/>}
+                                  items={["portfolio-monitor (/api/events)", "portfolio-notifier", "Prometheus · Grafana · Loki"]}
+                                  themeColor="text-purple-400" bgColor="bg-purple-400"/>
+                    </div>
 
                 </div>
             </div>
