@@ -57,14 +57,18 @@ export default function ProjectCollapsibleCard({
             layout
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: index * 0.05 }}
+            transition={{
+                layout: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+                duration: 0.35,
+                delay: index * 0.05,
+            }}
             className={`rounded-2xl bg-card border transition-all duration-300 overflow-hidden ${
                 isExpanded
                     ? "border-primary/50 shadow-xl shadow-primary/10 ring-1 ring-primary/20"
                     : "border-border/60 hover:border-primary/40 hover:shadow-md"
             }`}
         >
-            <AnimatePresence initial={false} mode="wait">
+            <AnimatePresence initial={false} mode="popLayout">
                 {!isExpanded ? (
                     /* COLLAPSED STATE */
                     <motion.div
@@ -89,7 +93,10 @@ export default function ProjectCollapsibleCard({
                         {/* Top Row: Thumbnail + Category & Title + Chevron */}
                         <div className="flex items-center gap-3.5">
                             {/* Mini Square Thumbnail */}
-                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-secondary/40 border border-border/40 shrink-0 flex items-center justify-center">
+                            <motion.div
+                                layoutId={`project-image-${project.id}`}
+                                className="w-14 h-14 rounded-xl overflow-hidden bg-secondary/40 border border-border/40 shrink-0 flex items-center justify-center"
+                            >
                                 {!imgError && project.thumbnail ? (
                                     <img
                                         src={`${storagePath}${project.thumbnail}`}
@@ -112,7 +119,7 @@ export default function ProjectCollapsibleCard({
                                         <polyline points="21 15 16 10 5 21" />
                                     </svg>
                                 )}
-                            </div>
+                            </motion.div>
 
                             {/* Category & Title */}
                             <div className="flex-1 min-w-0 pr-1">
@@ -212,7 +219,10 @@ export default function ProjectCollapsibleCard({
                         </h3>
 
                         {/* Project Screenshot 16:9 */}
-                        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-secondary/40 border border-border/40 flex items-center justify-center">
+                        <motion.div
+                            layoutId={`project-image-${project.id}`}
+                            className="relative aspect-video w-full overflow-hidden rounded-xl bg-secondary/40 border border-border/40 flex items-center justify-center"
+                        >
                             {!imgError && project.thumbnail ? (
                                 <img
                                     src={`${storagePath}${project.thumbnail}`}
@@ -240,7 +250,7 @@ export default function ProjectCollapsibleCard({
                                     </span>
                                 </div>
                             )}
-                        </div>
+                        </motion.div>
 
                         {/* Description */}
                         {project.content && (
