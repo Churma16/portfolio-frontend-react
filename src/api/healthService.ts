@@ -13,6 +13,29 @@ export interface HealthCheckResult {
     redisTime: number;
 }
 
+const PROBE_TIMEOUT_MS = 4000;
+
+/**
+ * Lightweight reachability probe for a specific backend base URL.
+ * Resolves to true only when the backend answers its /health endpoint with 2xx.
+ */
+export async function probeBackend(baseURL: string): Promise<boolean> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+    try {
+        const response = await fetch(`${baseURL.replace(/\/$/, "")}/health`, {
+            signal: controller.signal,
+            headers: { Accept: "application/json" },
+            cache: "no-store",
+        });
+        return response.ok;
+    } catch {
+        return false;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export const healthService = {
     async checkHealth(): Promise<HealthCheckResult> {
         const start = Date.now();

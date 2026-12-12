@@ -5,7 +5,7 @@ import {BackendType, getToken} from '@/lib/auth';
 import {useQueryClient} from '@tanstack/react-query';
 import {trackEvent} from '@/lib/telemetry';
 
-const API_CONFIG = {
+export const API_CONFIG = {
     laravel: {
         baseURL: import.meta.env.VITE_LARAVEL_URL || "http://localhost:8000/api",
         storageURL: import.meta.env.VITE_LARAVEL_FILE_URL || "http://localhost:8000/files/",

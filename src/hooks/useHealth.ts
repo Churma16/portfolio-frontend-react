@@ -4,7 +4,7 @@ import { healthService, HealthCheckResult } from "@/api/healthService";
 export type { HealthCheckResult };
 
 export default function useHealth() {
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, dataUpdatedAt } = useQuery({
         queryKey: ["health-check"],
         queryFn: () => healthService.checkHealth(),
         refetchInterval: 3000,
@@ -15,5 +15,5 @@ export default function useHealth() {
     const redisTime = data?.redisTime ?? 0;
     const isRedisAlive = data?.redis ?? false;
 
-    return { ping, redisTime, isRedisAlive, isLoading, isError };
+    return { ping, redisTime, isRedisAlive, isLoading, isError, dataUpdatedAt };
 }

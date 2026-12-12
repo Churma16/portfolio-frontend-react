@@ -1,5 +1,5 @@
 import ArchitectureDiagram from "./components/ArchitectureDiagram.tsx";
-import LiveStats from "./components/LiveStats.tsx";
+import LiveMetrics from "./components/LiveMetrics.tsx";
 
 export default function ArchitectureSection() {
     return (
@@ -40,7 +40,7 @@ export default function ArchitectureSection() {
                     </p>
                 </div>
                 <ArchitectureDiagram />
-                <LiveStats />
+                <LiveMetrics />
             </div>
         </section>
     );
