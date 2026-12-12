@@ -73,9 +73,6 @@ function MetricTile({
         >
             <header className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>{label}</span>
-                <span className={cn("animate-pulse motion-reduce:animate-none", hasData ? tone.text : "text-muted-foreground")}>
-                    live
-                </span>
             </header>
             <div
                 className={cn(
@@ -155,7 +152,13 @@ export default function LiveMetrics() {
                 <article className="rounded-xl border border-border/60 bg-card/80 p-3 backdrop-blur-sm">
                     <header className="flex items-center justify-between text-[11px]">
                         <span className="flex items-center gap-2 text-[13px] text-foreground" role="status" aria-live="polite">
-                            <i className={cn("inline-block h-2 w-2 rounded-full", statusDot)} />
+                            <i
+                                className={cn(
+                                    "inline-block h-2 w-2 rounded-full",
+                                    statusDot,
+                                    !isLoading && !isError && "animate-pulse motion-reduce:animate-none",
+                                )}
+                            />
                             <span>{resolvedStatus}</span>
                         </span>
                         <span className="text-muted-foreground">
