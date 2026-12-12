@@ -62,22 +62,21 @@ export default function ProjectModal({
                         className="w-full max-w-xl lg:max-w-5xl bg-admin-card border border-white/10 rounded-2xl overflow-hidden shadow-2xl pointer-events-auto flex flex-col lg:flex-row max-h-[85dvh]"
                     >
                         {/* Mobile Header Image (< lg) */}
-                        <div className="relative h-56 shrink-0 bg-slate-900 group block lg:hidden">
+                        <div className="relative w-full aspect-video max-h-56 sm:max-h-64 shrink-0 bg-slate-950 overflow-hidden group block lg:hidden">
                             <img
                                 src={thumbnailUrl}
                                 alt={selectedProject.title}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-cover object-top"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
-
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 pointer-events-none" />
                             {/* Close Button Mobile */}
                             <button
                                 type="button"
                                 onClick={() => setSelectedId(null)}
                                 aria-label="Close modal"
-                                className="absolute top-3 right-3 p-2 bg-black/40 text-foreground rounded-full hover:bg-destructive hover:text-foreground transition-all backdrop-blur-md border border-white/10 active:scale-95"
+                                className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full hover:bg-red-500 hover:text-white transition-all backdrop-blur-md border border-white/20 active:scale-95 z-10"
                             >
-                                <HiXMark className="w-6 h-6" />
+                                <HiXMark className="w-5 h-5"/>
                             </button>
                         </div>
 

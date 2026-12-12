@@ -1,21 +1,18 @@
 import { Link } from "react-router-dom";
-import { Shield } from "lucide-react";
 
 export default function FooterCopyright() {
     const currentYear = new Date().getFullYear();
 
     return (
-        <div className="flex flex-col md:flex-row items-center gap-4">
-            <p className="text-muted-foreground text-sm font-mono text-center md:text-left">
+        <div className="flex items-center justify-between w-full md:w-auto md:gap-6">
+            <p className="text-muted-foreground text-xs font-mono">
                 &copy; {currentYear}{" "}
-                <span className="text-foreground font-bold">Churma.codes</span>.{" "}
-                All rights reserved.
+                <span className="text-foreground font-medium">Churma.codes</span>
             </p>
             <Link
                 to="/privacy-policy"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-primary/5 transition-all duration-200"
+                className="text-xs font-mono text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-border/60 hover:decoration-foreground transition-colors"
             >
-                <Shield className="w-3 h-3" />
                 Privacy Policy
             </Link>
         </div>

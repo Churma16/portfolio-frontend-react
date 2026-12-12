@@ -4,6 +4,7 @@ import FooterStatus from "./FooterStatus.tsx";
 import FooterBrand from "./FooterBrand.tsx";
 import FooterNav from "./FooterNav.tsx";
 import {useProfile} from "@/features/profile/hooks/useProfile.ts";
+
 export default function Footer() {
     const {data: profile} = useProfile();
 
@@ -30,7 +31,7 @@ export default function Footer() {
                 <div className="w-full h-px bg-border/40 mb-8" />
 
                 {/* Bottom Row: Meta & Status */}
-                <div className="flex flex-col md:flex-row md:justify-between items-center gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <FooterCopyright />
                     <FooterStatus />
                 </div>
