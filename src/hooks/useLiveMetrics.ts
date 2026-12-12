@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useHealth from "@/hooks/useHealth";
 import { probeBackend } from "@/api/healthService";
-import { API_CONFIG } from "@/contexts/ApiContext";
+import { API_CONFIG } from "@/config/api";
 import { useApi } from "@/contexts/useApi";
 import type { BackendType } from "@/lib/auth";
 
-export const HISTORY_SIZE = 24;
+const HISTORY_SIZE = 24;
 
 export type MetricLevel = "ok" | "warn" | "bad";
 
@@ -30,13 +30,6 @@ interface SeriesState {
     redis: number[];
 }
 
-const BACKEND_LABELS: Record<BackendType, string> = {
-    laravel: "Laravel API",
-    go: "Go API",
-    express: "Express API",
-    spring: "Spring API",
-};
-
 const BACKENDS = Object.keys(API_CONFIG) as BackendType[];
 
 const THRESHOLDS = {
@@ -44,7 +37,7 @@ const THRESHOLDS = {
     redis: { warn: 5, bad: 20 },
 } as const;
 
-export function levelFor(key: keyof typeof THRESHOLDS, value: number): MetricLevel {
+function levelFor(key: keyof typeof THRESHOLDS, value: number): MetricLevel {
     const threshold = THRESHOLDS[key];
     if (value >= threshold.bad) return "bad";
     if (value >= threshold.warn) return "warn";
@@ -70,7 +63,7 @@ export default function useLiveMetrics() {
         latestRef.current = { stamp: dataUpdatedAt, backend: activeBackend, ping, redis: redisTime, error: isError };
     }, [dataUpdatedAt, activeBackend, ping, redisTime, isError]);
 
-    // Rolling window of recent samples. Advanced from the interval callback
+    // Rolling window of recent samples, advanced from the interval callback
     // (never synchronously during render/effect) and reset whenever the active
     // backend changes, since latency and Redis timings are backend-specific.
     const [series, setSeries] = useState<SeriesState>({ backend: null, net: [], redis: [] });
@@ -110,7 +103,7 @@ export default function useLiveMetrics() {
     const services: ServiceStatus[] = [
         ...BACKENDS.map((id) => ({
             id,
-            name: BACKEND_LABELS[id],
+            name: `${API_CONFIG[id].label} API`,
             up: backendStates?.[id] ?? false,
         })),
         { id: "redis", name: "Redis", up: isRedisAlive },
@@ -121,14 +114,17 @@ export default function useLiveMetrics() {
     const statusText =
         statusLevel === "ok" ? "All systems operational" : statusLevel === "bad" ? "Major outage" : "Partial outage";
 
+    // Only expose samples recorded for the currently active backend, so the
+    // sparkline/p95 reset synchronously on switch (the stored series may still
+    // belong to the previous backend for one tick).
+    const isCurrentSeries = series.backend === activeBackend;
+
     return {
-        activeBackend,
-        activeBackendLabel: BACKEND_LABELS[activeBackend],
+        activeBackendLabel: `${API_CONFIG[activeBackend].label} API`,
         ping,
         redisTime,
-        isRedisAlive,
-        netHistory: series.net,
-        redisHistory: series.redis,
+        netHistory: isCurrentSeries ? series.net : [],
+        redisHistory: isCurrentSeries ? series.redis : [],
         netLevel: levelFor("net", ping),
         redisLevel: levelFor("redis", redisTime),
         services,

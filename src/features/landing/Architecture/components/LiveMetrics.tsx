@@ -5,14 +5,29 @@ import { cn } from "@/lib/utils";
 const SPARK_WIDTH = 140;
 const SPARK_HEIGHT = 24;
 
-const TONE: Record<MetricLevel, { text: string; stroke: string; border: string }> = {
-    ok: { text: "text-emerald-400", stroke: "stroke-emerald-400", border: "border-emerald-500/30" },
-    warn: { text: "text-amber-400", stroke: "stroke-amber-400", border: "border-amber-500/30" },
-    bad: { text: "text-red-400", stroke: "stroke-red-400", border: "border-red-500/30" },
+const TONE: Record<MetricLevel, { text: string; stroke: string; border: string; dot: string }> = {
+    ok: {
+        text: "text-emerald-400",
+        stroke: "stroke-emerald-400",
+        border: "border-emerald-500/30",
+        dot: "bg-emerald-400",
+    },
+    warn: {
+        text: "text-amber-400",
+        stroke: "stroke-amber-400",
+        border: "border-amber-500/30",
+        dot: "bg-amber-400",
+    },
+    bad: {
+        text: "text-red-400",
+        stroke: "stroke-red-400",
+        border: "border-red-500/30",
+        dot: "bg-red-400",
+    },
 };
 
 function sparkPoints(values: number[]): string {
-    if (values.length === 0) return "";
+    if (values.length < 2) return "";
     const max = Math.max(...values);
     const min = Math.min(...values);
     const span = max - min || 1;
@@ -58,19 +73,23 @@ function MetricTile({
         >
             <header className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>{label}</span>
-                <span className={cn("animate-pulse", hasData ? tone.text : "text-muted-foreground")}>live</span>
+                <span className={cn("animate-pulse motion-reduce:animate-none", hasData ? tone.text : "text-muted-foreground")}>
+                    live
+                </span>
             </header>
-            <div className={cn("mt-1.5 text-2xl font-medium tabular-nums", hasData ? tone.text : "text-muted-foreground")}>
+            <div
+                className={cn(
+                    "mt-1.5 text-2xl font-medium tabular-nums",
+                    hasData ? tone.text : "text-muted-foreground",
+                )}
+            >
                 <span>{hasData ? formatValue(value) : "—"}</span>
                 <small className="ml-1 text-[13px] text-muted-foreground">{unit}</small>
             </div>
             <svg className="block h-7 w-full" viewBox={`0 0 ${SPARK_WIDTH} 28`} preserveAspectRatio="none" aria-hidden="true">
-                <polyline
-                    points={sparkPoints(history)}
-                    fill="none"
-                    strokeWidth={1.5}
-                    className={tone.stroke}
-                />
+                {hasData && (
+                    <polyline points={sparkPoints(history)} fill="none" strokeWidth={1.5} className={tone.stroke} />
+                )}
             </svg>
             <footer className="mt-1 text-[11px] text-muted-foreground">
                 p95 {hasData ? formatValue(p95) : "—"} {unit}
@@ -104,8 +123,9 @@ export default function LiveMetrics() {
     }, []);
 
     const checkedSeconds = lastCheckedAt ? Math.max(0, Math.floor((now - lastCheckedAt) / 1000)) : 0;
-    const statusDot =
-        statusLevel === "ok" ? "bg-emerald-400" : statusLevel === "warn" ? "bg-amber-400" : "bg-red-400";
+
+    const resolvedStatus = isError ? "Systems offline" : isLoading ? "Checking…" : statusText;
+    const statusDot = isError ? TONE.bad.dot : isLoading ? "bg-muted-foreground/50" : TONE[statusLevel].dot;
 
     return (
         <section className="mt-16 font-mono" aria-label="Live system metrics">
@@ -134,9 +154,9 @@ export default function LiveMetrics() {
 
                 <article className="rounded-xl border border-border/60 bg-card/80 p-3 backdrop-blur-sm">
                     <header className="flex items-center justify-between text-[11px]">
-                        <span className="flex items-center gap-2 text-[13px] text-foreground">
+                        <span className="flex items-center gap-2 text-[13px] text-foreground" role="status" aria-live="polite">
                             <i className={cn("inline-block h-2 w-2 rounded-full", statusDot)} />
-                            <span>{isError ? "Systems offline" : statusText}</span>
+                            <span>{resolvedStatus}</span>
                         </span>
                         <span className="text-muted-foreground">
                             <span className="text-muted-foreground/70">no data</span> / 30d
@@ -157,14 +177,24 @@ export default function LiveMetrics() {
                         {services.map((service) => (
                             <li key={service.id} className="flex justify-between py-0.5">
                                 <span className="text-muted-foreground">{service.name}</span>
-                                <span className={service.up ? "text-emerald-400" : "text-red-400"}>
-                                    {service.up ? "up" : "down"}
+                                <span
+                                    className={
+                                        isLoading
+                                            ? "text-muted-foreground/60"
+                                            : service.up
+                                              ? "text-emerald-400"
+                                              : "text-red-400"
+                                    }
+                                >
+                                    {isLoading ? "…" : service.up ? "up" : "down"}
                                 </span>
                             </li>
                         ))}
                     </ul>
 
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">Checked {checkedSeconds}s ago</p>
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                        {lastCheckedAt ? `Checked ${checkedSeconds}s ago` : "Awaiting first check"}
+                    </p>
                 </article>
             </div>
         </section>
