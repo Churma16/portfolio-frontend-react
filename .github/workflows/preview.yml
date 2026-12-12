@@ -1,0 +1,49 @@
+name: Preview Dispatch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+# Collapse rapid pushes on the same PR; the latest run wins.
+concurrency:
+  group: preview-dispatch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-workflows:
+    name: Lint Workflows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run actionlint
+        uses: raven-actions/actionlint@v2
+        with:
+          # Only validate workflow structure; shellcheck style rules are already
+          # noisy in the existing release workflow.
+          flags: -shellcheck=
+
+  dispatch-preview:
+    name: Dispatch Preview Sync
+    runs-on: ubuntu-latest
+    # Fork PRs do not receive repository secrets, so skip dispatch for them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Dispatch to Deployment Repository
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN || secrets.PAT_TOKEN }}
+          repository: ${{ vars.DEPLOYMENT_REPO || 'Churma16/churma-codes-deployment' }}
+          event-type: preview-sync
+          client-payload: |
+            {
+              "pr": ${{ github.event.pull_request.number }},
+              "ref": "${{ github.event.pull_request.head.sha }}",
+              "branch": "${{ github.event.pull_request.head.ref }}",
+              "action": "${{ github.event.action }}",
+              "repo": "${{ github.repository }}"
+            }
