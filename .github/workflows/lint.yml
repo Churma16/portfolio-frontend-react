@@ -1,0 +1,24 @@
+name: Lint Workflows
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/**"
+
+jobs:
+  actionlint:
+    name: Lint Workflows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run actionlint
+        uses: raven-actions/actionlint@v2
+        with:
+          # Only validate workflow structure; shellcheck style rules are already
+          # noisy in the existing release workflow.
+          flags: -shellcheck=
