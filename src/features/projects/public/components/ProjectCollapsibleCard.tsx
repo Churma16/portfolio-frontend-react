@@ -62,7 +62,7 @@ export default function ProjectCollapsibleCard({
                 duration: 0.35,
                 delay: index * 0.05,
             }}
-            className={`rounded-2xl bg-card border transition-all duration-300 overflow-hidden ${
+            className={`relative rounded-2xl bg-card border transition-colors duration-300 overflow-hidden ${
                 isExpanded
                     ? "border-primary/50 shadow-xl shadow-primary/10 ring-1 ring-primary/20"
                     : "border-border/60 hover:border-primary/40 hover:shadow-md"
@@ -95,6 +95,7 @@ export default function ProjectCollapsibleCard({
                             {/* Mini Square Thumbnail */}
                             <motion.div
                                 layoutId={`project-image-${project.id}`}
+                                transition={{ layout: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }}
                                 className="w-14 h-14 rounded-xl overflow-hidden bg-secondary/40 border border-border/40 shrink-0 flex items-center justify-center"
                             >
                                 {!imgError && project.thumbnail ? (
@@ -221,6 +222,7 @@ export default function ProjectCollapsibleCard({
                         {/* Project Screenshot 16:9 */}
                         <motion.div
                             layoutId={`project-image-${project.id}`}
+                            transition={{ layout: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }}
                             className="relative aspect-video w-full overflow-hidden rounded-xl bg-secondary/40 border border-border/40 flex items-center justify-center"
                         >
                             {!imgError && project.thumbnail ? (
