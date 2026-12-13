@@ -136,7 +136,8 @@ export default function LiveMetrics() {
         return () => clearInterval(id);
     }, []);
 
-    const checkedSeconds = checkedAt ? Math.max(0, Math.floor((now - Date.parse(checkedAt)) / 1000)) : 0;
+    const checkedMs = checkedAt ? Date.parse(checkedAt) : NaN;
+    const checkedSeconds = Number.isFinite(checkedMs) ? Math.max(0, Math.floor((now - checkedMs) / 1000)) : 0;
 
     const resolvedStatus = isStatusError
         ? "Status unavailable"
@@ -150,9 +151,11 @@ export default function LiveMetrics() {
           : TONE[statusLevel].dot;
     const pulseDot = !isStatusLoading && !isStatusError && statusLevel !== null;
 
-    const bars: UptimeLevel[] = uptimeDays.length > 0
-        ? uptimeDays
-        : Array.from({ length: 30 }, () => "nodata" as UptimeLevel);
+    // Always render exactly 30 bars (oldest → today), padding/trimming defensively.
+    const bars: UptimeLevel[] = Array.from({ length: 30 }, (_, index) => {
+        const offset = index - (30 - uptimeDays.length);
+        return offset >= 0 && uptimeDays[offset] ? uptimeDays[offset] : "nodata";
+    });
 
     return (
         <section className="mt-16 font-mono" aria-label="Live system metrics">
