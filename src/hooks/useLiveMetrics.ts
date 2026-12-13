@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import useHealth from "@/hooks/useHealth";
-import { probeBackend } from "@/api/healthService";
 import { API_CONFIG } from "@/config/api";
 import { useApi } from "@/contexts/useApi";
 import type { BackendType } from "@/lib/auth";
@@ -9,12 +7,6 @@ import type { BackendType } from "@/lib/auth";
 const HISTORY_SIZE = 24;
 
 export type MetricLevel = "ok" | "warn" | "bad";
-
-export interface ServiceStatus {
-    id: BackendType | "redis";
-    name: string;
-    up: boolean;
-}
 
 interface Sample {
     stamp: number;
@@ -29,8 +21,6 @@ interface SeriesState {
     net: number[];
     redis: number[];
 }
-
-const BACKENDS = Object.keys(API_CONFIG) as BackendType[];
 
 const THRESHOLDS = {
     net: { warn: 150, bad: 400 },
@@ -50,9 +40,14 @@ export function percentile95(values: number[]): number {
     return sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)];
 }
 
+/**
+ * Client-side latency/Redis tiles. These are measured from the visitor's
+ * browser against the active backend, so they cannot be served by the monitor.
+ * Service up/down and uptime history come from useServiceStatus instead.
+ */
 export default function useLiveMetrics() {
     const { activeBackend } = useApi();
-    const { ping, redisTime, isRedisAlive, isLoading: isHealthLoading, isError, dataUpdatedAt } = useHealth();
+    const { ping, redisTime, isLoading: isHealthLoading, isError, dataUpdatedAt } = useHealth();
 
     // Latest polled snapshot, forwarded to the sampler via a ref so the
     // interval callback never reads stale values from its closure.
@@ -88,32 +83,6 @@ export default function useLiveMetrics() {
         return () => clearInterval(id);
     }, []);
 
-    const { data: backendStates, isLoading: isServicesLoading } = useQuery({
-        queryKey: ["backend-health"],
-        queryFn: async () => {
-            const entries = await Promise.all(
-                BACKENDS.map(async (id) => [id, await probeBackend(API_CONFIG[id].baseURL)] as const),
-            );
-            return Object.fromEntries(entries) as Record<BackendType, boolean>;
-        },
-        refetchInterval: 10000,
-        refetchOnWindowFocus: false,
-    });
-
-    const services: ServiceStatus[] = [
-        ...BACKENDS.map((id) => ({
-            id,
-            name: `${API_CONFIG[id].label} API`,
-            up: backendStates?.[id] ?? false,
-        })),
-        { id: "redis", name: "Redis", up: isRedisAlive },
-    ];
-
-    const downCount = services.filter((service) => !service.up).length;
-    const statusLevel: MetricLevel = downCount === 0 ? "ok" : downCount === services.length ? "bad" : "warn";
-    const statusText =
-        statusLevel === "ok" ? "All systems operational" : statusLevel === "bad" ? "Major outage" : "Partial outage";
-
     // Only expose samples recorded for the currently active backend, so the
     // sparkline/p95 reset synchronously on switch (the stored series may still
     // belong to the previous backend for one tick).
@@ -127,11 +96,7 @@ export default function useLiveMetrics() {
         redisHistory: isCurrentSeries ? series.redis : [],
         netLevel: levelFor("net", ping),
         redisLevel: levelFor("redis", redisTime),
-        services,
-        statusLevel,
-        statusText,
-        isLoading: isHealthLoading || isServicesLoading,
+        isLoading: isHealthLoading,
         isError,
-        lastCheckedAt: dataUpdatedAt,
     };
 }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import useLiveMetrics, { percentile95, type MetricLevel } from "@/hooks/useLiveMetrics";
+import useServiceStatus from "@/hooks/useServiceStatus";
+import type { UptimeLevel } from "@/api/statusService";
 import { cn } from "@/lib/utils";
 
 const SPARK_WIDTH = 140;
@@ -24,6 +26,13 @@ const TONE: Record<MetricLevel, { text: string; stroke: string; border: string; 
         border: "border-red-500/30",
         dot: "bg-red-400",
     },
+};
+
+const BAR_TONE: Record<UptimeLevel, string> = {
+    ok: "bg-emerald-500/80",
+    warn: "bg-amber-500/80",
+    bad: "bg-red-500/80",
+    nodata: "bg-muted/40",
 };
 
 function sparkPoints(values: number[]): string {
@@ -104,13 +113,21 @@ export default function LiveMetrics() {
         redisHistory,
         netLevel,
         redisLevel,
+        isLoading: isTileLoading,
+        isError: isTileError,
+    } = useLiveMetrics();
+
+    const {
         services,
         statusLevel,
         statusText,
-        isLoading,
-        isError,
-        lastCheckedAt,
-    } = useLiveMetrics();
+        uptimeDays,
+        uptimePct,
+        hasUptimeData,
+        checkedAt,
+        isLoading: isStatusLoading,
+        isError: isStatusError,
+    } = useServiceStatus();
 
     const [now, setNow] = useState(() => Date.now());
 
@@ -119,10 +136,23 @@ export default function LiveMetrics() {
         return () => clearInterval(id);
     }, []);
 
-    const checkedSeconds = lastCheckedAt ? Math.max(0, Math.floor((now - lastCheckedAt) / 1000)) : 0;
+    const checkedSeconds = checkedAt ? Math.max(0, Math.floor((now - Date.parse(checkedAt)) / 1000)) : 0;
 
-    const resolvedStatus = isError ? "Systems offline" : isLoading ? "Checking…" : statusText;
-    const statusDot = isError ? TONE.bad.dot : isLoading ? "bg-muted-foreground/50" : TONE[statusLevel].dot;
+    const resolvedStatus = isStatusError
+        ? "Status unavailable"
+        : isStatusLoading
+          ? "Checking…"
+          : statusText;
+    const statusDot = isStatusError || statusLevel === null
+        ? "bg-muted-foreground/50"
+        : isStatusLoading
+          ? "bg-muted-foreground/50"
+          : TONE[statusLevel].dot;
+    const pulseDot = !isStatusLoading && !isStatusError && statusLevel !== null;
+
+    const bars: UptimeLevel[] = uptimeDays.length > 0
+        ? uptimeDays
+        : Array.from({ length: 30 }, () => "nodata" as UptimeLevel);
 
     return (
         <section className="mt-16 font-mono" aria-label="Live system metrics">
@@ -137,7 +167,7 @@ export default function LiveMetrics() {
                         unit="ms"
                         level={netLevel}
                         history={netHistory}
-                        isLoading={isLoading || isError}
+                        isLoading={isTileLoading || isTileError}
                     />
                     <MetricTile
                         label="Redis"
@@ -145,7 +175,7 @@ export default function LiveMetrics() {
                         unit="ms"
                         level={redisLevel}
                         history={redisHistory}
-                        isLoading={isLoading || isError}
+                        isLoading={isTileLoading || isTileError}
                     />
                 </div>
 
@@ -156,19 +186,27 @@ export default function LiveMetrics() {
                                 className={cn(
                                     "inline-block h-2 w-2 rounded-full",
                                     statusDot,
-                                    !isLoading && !isError && "animate-pulse motion-reduce:animate-none",
+                                    pulseDot && "animate-pulse motion-reduce:animate-none",
                                 )}
                             />
                             <span>{resolvedStatus}</span>
                         </span>
                         <span className="text-muted-foreground">
-                            <span className="text-muted-foreground/70">no data</span> / 30d
+                            {hasUptimeData ? (
+                                <>
+                                    <span className="text-foreground/80">{uptimePct.toFixed(2)}%</span> / 30d
+                                </>
+                            ) : (
+                                <>
+                                    <span className="text-muted-foreground/70">no data</span> / 30d
+                                </>
+                            )}
                         </span>
                     </header>
 
                     <div className="mt-2.5 flex gap-0.5" aria-hidden="true">
-                        {Array.from({ length: 30 }).map((_, index) => (
-                            <span key={index} className="h-[18px] flex-1 rounded-sm bg-muted/40" />
+                        {bars.map((level, index) => (
+                            <span key={index} className={cn("h-[18px] flex-1 rounded-sm", BAR_TONE[level])} />
                         ))}
                     </div>
                     <div className="flex justify-between text-[11px] text-muted-foreground">
@@ -178,25 +216,28 @@ export default function LiveMetrics() {
 
                     <ul className="mt-2.5 space-y-1 border-t border-border/60 pt-2 text-xs">
                         {services.map((service) => (
-                            <li key={service.id} className="flex justify-between py-0.5">
+                            <li key={service.name} className="flex justify-between py-0.5">
                                 <span className="text-muted-foreground">{service.name}</span>
                                 <span
                                     className={
-                                        isLoading
+                                        isStatusLoading
                                             ? "text-muted-foreground/60"
                                             : service.up
                                               ? "text-emerald-400"
                                               : "text-red-400"
                                     }
                                 >
-                                    {isLoading ? "…" : service.up ? "up" : "down"}
+                                    {isStatusLoading ? "…" : service.up ? "up" : "down"}
                                 </span>
                             </li>
                         ))}
+                        {services.length === 0 && !isStatusLoading && (
+                            <li className="py-0.5 text-muted-foreground/70">No services reported</li>
+                        )}
                     </ul>
 
                     <p className="mt-1.5 text-[11px] text-muted-foreground">
-                        {lastCheckedAt ? `Checked ${checkedSeconds}s ago` : "Awaiting first check"}
+                        {checkedAt ? `Checked ${checkedSeconds}s ago` : "Awaiting first check"}
                     </p>
                 </article>
             </div>
