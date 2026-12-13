@@ -1,11 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { healthService, HealthCheckResult } from "@/api/healthService";
+import { useApi } from "@/contexts/useApi";
 
 export type { HealthCheckResult };
 
 export default function useHealth() {
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ["health-check"],
+    const { activeBackend } = useApi();
+    const { data, isLoading, isError, dataUpdatedAt } = useQuery({
+        // Keyed by backend so a switch never reuses the previous backend's
+        // result: latency and Redis timings are backend-specific.
+        queryKey: ["health-check", activeBackend],
         queryFn: () => healthService.checkHealth(),
         refetchInterval: 3000,
         refetchOnWindowFocus: false,
@@ -15,5 +19,5 @@ export default function useHealth() {
     const redisTime = data?.redisTime ?? 0;
     const isRedisAlive = data?.redis ?? false;
 
-    return { ping, redisTime, isRedisAlive, isLoading, isError };
+    return { ping, redisTime, isRedisAlive, isLoading, isError, dataUpdatedAt };
 }

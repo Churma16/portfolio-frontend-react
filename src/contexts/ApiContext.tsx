@@ -4,29 +4,7 @@ import apiClient from '@/api/axios';
 import {BackendType, getToken} from '@/lib/auth';
 import {useQueryClient} from '@tanstack/react-query';
 import {trackEvent} from '@/lib/telemetry';
-
-const API_CONFIG = {
-    laravel: {
-        baseURL: import.meta.env.VITE_LARAVEL_URL || "http://localhost:8000/api",
-        storageURL: import.meta.env.VITE_LARAVEL_FILE_URL || "http://localhost:8000/files/",
-        label: "Laravel",
-    },
-    go: {
-        baseURL: import.meta.env.VITE_GO_URL || "http://localhost:8080/api",
-        storageURL: import.meta.env.VITE_GO_FILE_URL || "http://localhost:8080/files/",
-        label: "Go",
-    },
-    express: {
-        baseURL: import.meta.env.VITE_EXPRESS_URL || "http://localhost:4000/api",
-        storageURL: import.meta.env.VITE_EXPRESS_FILE_URL || "http://localhost:4000/files/",
-        label: "Express",
-    },
-    spring: {
-        baseURL: import.meta.env.VITE_SPRING_URL || "https://api-java.churma.codes/api",
-        storageURL: import.meta.env.VITE_SPRING_FILE_URL || "https://api-java.churma.codes/storage/",
-        label: "Spring Boot",
-    }
-};
+import {API_CONFIG} from '@/config/api';
 
 interface ApiContextProps {
     activeBackend: BackendType;
